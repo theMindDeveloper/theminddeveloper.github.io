@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type FrameLocator, type Page } from '@playwright/test';
 
 type Note = { id: string; title: string; short?: string; topic: string; links: string[]; link?: string; kind: string; lang?: string };
 type Notes = { topics: { id: string; name: string }[]; notes: Note[] };
@@ -24,6 +24,33 @@ async function photo(page: Page, name: string, wrong: string[]) {
   wrong.push(...during.filter((text) => !text.startsWith('Refused to apply a stylesheet')));
 }
 
+/** On a phone the topics come up as a sheet, elsewhere they always stand beside the brain. */
+async function openTopics(brain: FrameLocator) {
+  const button = brain.locator('#sheet');
+  if (await button.isVisible()) await button.click();
+}
+
+test('on a phone the topics are a sheet: it opens, and the cross, Escape and a tap beside it close it', async ({ page }) => {
+  test.skip(!test.info().project.name.endsWith('phone'), 'elsewhere the topics always stand beside the brain');
+  await page.goto('/#brain');
+  const brain = page.frameLocator('dialog.head iframe');
+  await expect(brain.locator('body:not(.coming)')).toBeAttached({ timeout: 40_000 });
+  const button = brain.locator('#sheet');
+  const first = brain.locator('#all > li > button').first();
+  const shut = [() => brain.locator('#shut').click(), () => page.keyboard.press('Escape'), () => page.mouse.click(190, 90)];
+  await expect(first).toBeHidden();
+  for (const close of shut) {
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(first).toBeInViewport({ ratio: 1 });
+    await expect(brain.locator('#take')).toBeInViewport({ ratio: 0.9 });
+    await page.waitForTimeout(400);
+    await close();
+    await expect(first).toBeHidden();
+    await expect(page.locator('dialog.head')).toHaveAttribute('open'); // only the sheet has gone, not the brain
+  }
+});
+
 test('open the head, search a note, read it, go back', async ({ page }) => {
   test.setTimeout(60_000);
   test.skip(!note, 'there is no note yet');
@@ -45,7 +72,7 @@ test('open the head, search a note, read it, go back', async ({ page }) => {
   await expect(brain.locator('#all > li.open')).toHaveCount(0);
   // Opened from its topic, the topic is one step back, and the whole brain one more.
   const topic = brain.locator('#all > li > button').filter({ hasText: topicOf(english, note) });
-  if (!(await topic.isVisible())) await brain.getByRole('searchbox').fill('');
+  await openTopics(brain);
   await topic.click();
   await expect(brain.locator('#all > li.open')).toContainText(topicOf(english, note));
   await brain.locator('#all > li.open li button').filter({ hasText: note.short ?? note.title }).first().click();
@@ -72,6 +99,7 @@ test('from topic to note to note, and an entry of the journal leads to its page'
   // Every topic is in the list, and one that is chosen shows its notes.
   for (const { name } of english.topics) await expect(brain.locator('#all .name').getByText(name, { exact: true })).toBeAttached();
   const topic = brain.locator('#all > li > button').filter({ hasText: topicOf(english, entry!) });
+  await openTopics(brain);
   await topic.click();
   await expect(topic).toHaveAttribute('aria-expanded', 'true');
   await brain.locator('#all li li button:visible').filter({ hasText: entry!.short ?? entry!.title }).click();

@@ -40,8 +40,14 @@ export function createList({ box, field, say, data, notes, topicOf, onTopic, onN
     if (on && !index.hidden) return { index: true }; if (!on || !seen_.length) return null; const i = rows.indexOf(seen_[0]); return now.topics.includes(i) ? { t: i } : { n: +seen_[0].ul.querySelector("li:not([hidden]) > button").dataset.k.slice(1) } }
   function clear() { finding(false); if (!field.value) return; field.value = ""; draw() }
   /** on a phone the search takes the screen while one looks for something; it stays when a finger leaves the field for a found note */
-  function finding(on) { document.body.classList.toggle("finding", on) }
+  function finding(on) { if (on) listing(false); document.body.classList.toggle("finding", on) }
   field.addEventListener("focus", () => { finding(true); search.load() }); field.form.querySelector("#stop").addEventListener("click", () => { clear(); field.blur() }); document.addEventListener("focusin", (e) => { if (!field.value && !box.closest("#browse").contains(e.target)) finding(false) })
+  /** on a phone the topics come up as a sheet: a tap beside it, a pull down, the cross, Escape or a choice sends it away */
+  const area = box.closest("#panel"), pane = box.parentElement, opener = area.querySelector("#sheet"), up_ = () => document.body.classList.contains("listing")
+  function listing(on) { if (on === up_()) return; const inside = pane.contains(document.activeElement); document.body.classList.toggle("listing", on); opener.setAttribute("aria-expanded", on); if (on) { pane.scrollTop = 0; box.querySelector("button").focus({ preventScroll: true, focusVisible: opener.matches(":focus-visible") }) } else if (inside) opener.focus({ preventScroll: true, focusVisible: false }) }
+  opener.addEventListener("click", () => listing(!up_())); area.querySelector("#shut").addEventListener("click", () => listing(false)); area.addEventListener("click", (e) => e.target === area && listing(false)); box.addEventListener("click", () => listing(false)); document.querySelector("#take")?.addEventListener("click", () => listing(false))
+  let pulled = null; pane.addEventListener("touchstart", (e) => { pulled = up_() && e.touches.length === 1 && pane.scrollTop <= 0 ? e.touches[0].clientY : null }, { passive: true }); pane.addEventListener("touchend", (e) => { if (pulled !== null && pane.scrollTop <= 0 && e.changedTouches[0].clientY - pulled > 48) listing(false); pulled = null }, { passive: true })
+  addEventListener("keydown", (e) => { if (e.key !== "Escape" || !up_()) return; e.preventDefault(); e.stopImmediatePropagation(); listing(false) }, true)
   const seen = () => [...box.querySelectorAll("button")].filter((b) => b.offsetParent)
   field.addEventListener("input", () => { search.load(); draw(); box.parentElement.scrollTop = 0 }); field.form.addEventListener("submit", (e) => { e.preventDefault(); const f = field.value.trim() && draw(); if (!f) return; if (f.index) return first_.click(); if (f.n !== undefined) return openNote(f.n); clear(); onTopic(f.t) })
   // the arrows walk through the rows, also down from the field and back up to it
