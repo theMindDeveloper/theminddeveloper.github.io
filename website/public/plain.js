@@ -7,8 +7,13 @@
   var root = document.documentElement;
   var done = false;
   var wide = innerWidth;
+  // Safari loads a page that is opened from another app or in the background without a window: its size is 0 until somebody sees it. That is no small window, it is none yet
+  function known() {
+    return innerWidth > 0 && innerHeight > 0;
+  }
   // 280 x 653, the outer screen of a folding phone, still has room for the stage; the same width on a short window has not
   function small() {
+    if (!known()) return false;
     return innerWidth < 260 || innerHeight < 260 || (innerWidth < 300 && innerHeight < 600) || (innerWidth < 481 && innerHeight < 400);
   }
   function plain() {
@@ -23,11 +28,13 @@
   var old = !(window.CSS && CSS.supports && CSS.supports('height', '1svh') && [].toReversed && window.CanvasRenderingContext2D && CanvasRenderingContext2D.prototype.roundRect);
   // Without cascade layers (Safari before 15.4, Chrome before 99, Firefox before 97) the browser skips the whole style file of the page; plain.css then brings the few basics along.
   if (!window.CSSLayerBlockRule) root.setAttribute('data-bare', '');
+  var seen = known();
   var tight = small();
   if (old || tight) plain();
   // Enlarging changes the width; the keyboard of a phone changes only the height and must not load anything anew.
   addEventListener('resize', function () {
-    if (old || innerWidth === wide) return;
+    if (old || !known() || (seen && innerWidth === wide)) return;
+    seen = true;
     wide = innerWidth;
     if (small() !== tight) location.reload();
   });

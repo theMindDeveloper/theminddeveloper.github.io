@@ -39,3 +39,23 @@ test('one swipe is one screen, and the bars of a phone move nothing', async ({ p
   await swipe(120, 700);
   expect((await seen()).screen).toBeCloseTo(9, 2);
 });
+
+/** Safari opens a link from another app in a page that has no window yet: its size is 0 until it is shown. */
+test('a page that is loaded before it has a window becomes the moving page, not the plain one', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (window.top !== window) return;
+    const real = { innerWidth: Object.getOwnPropertyDescriptor(window, 'innerWidth')!, innerHeight: Object.getOwnPropertyDescriptor(window, 'innerHeight')! };
+    for (const name of ['innerWidth', 'innerHeight'] as const) Object.defineProperty(window, name, { configurable: true, get: () => 0 });
+    (window as unknown as { show: () => void }).show = () => {
+      Object.defineProperties(window, real);
+      dispatchEvent(new Event('resize'));
+    };
+  });
+  await page.goto('/');
+  await page.waitForTimeout(800);
+  expect(await page.evaluate(() => 'plain' in document.documentElement.dataset)).toBe(false);
+  await page.evaluate(() => (window as unknown as { show: () => void }).show());
+  await page.waitForFunction(() => 'ready' in document.documentElement.dataset);
+  expect(await page.evaluate(() => 'plain' in document.documentElement.dataset)).toBe(false);
+  await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
+});
