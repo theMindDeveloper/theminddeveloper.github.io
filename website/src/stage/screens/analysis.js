@@ -24,7 +24,7 @@ export default {
   length: LONG,
   async load({ layer, words }) {
     layer.insertAdjacentHTML("beforeend", `<template></template><i></i><i></i>`)
-    const cards = [...layer.querySelectorAll("i")], needs = [...words.querySelectorAll(".needs li")], page = paper(layer), S = await strokes(), scan = new Image(); scan.src = Math.min(screen.width, screen.height) <= 480 ? "/assets/stage-ed049273/behind-phone.webp" : "/assets/stage-ed049273/behind.webp"; await scan.decode(); let F, R, K, was, fields = []
+    const cards = [...layer.querySelectorAll("i")], needs = [...words.querySelectorAll(".needs li")], page = paper(layer), S = await strokes(), scan = new Image(); scan.src = Math.min(screen.width, screen.height) <= 480 ? "/assets/stage-8cb123f0/behind-phone.webp" : "/assets/stage-8cb123f0/behind.webp"; await scan.decode(); let F, R, K, was, fields = []
     /** a selection frame: four handles, and the lines that close between them */
     const frame = (C, [x, y, w, h], g, alpha) => { if (g <= 0 || alpha <= 0) return; const t = F.phone ? 1.2 : 1.5, q = K.h; C.globalAlpha = alpha; C.fillStyle = "#efefef"; C.fillRect(x, y - t / 2, w * g, t); C.fillRect(x + w * (1 - g), y + h - t / 2, w * g, t); C.fillRect(x - t / 2, y + h * (1 - g), t, h * g); C.fillRect(x + w - t / 2, y, t, h * g); for (const [a, b] of [[x, y], [x + w, y], [x + w, y + h], [x, y + h]]) C.fillRect(a - q / 2, b - q / 2, q, q); C.globalAlpha = 1 }
     return {

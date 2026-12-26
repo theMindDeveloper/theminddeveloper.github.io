@@ -4,7 +4,7 @@ import { clamp, soft } from "../stage.js"
 import { network } from "./net.js"
 import { column } from "./neck.js"
 import { low as sideways } from "../low.js"
-const AT = new URL("/assets/stage-ed049273/", location.href).href, W = 1218, H = 1043, { round, sin, min, max } = Math, mix = (a, b, t) => a + (b - a) * t
+const AT = new URL("/assets/stage-8cb123f0/", location.href).href, W = 1218, H = 1043, { round, sin, min, max } = Math, mix = (a, b, t) => a + (b - a) * t
 const LENGTH = 1.7, SWEEP = 4.4, PAUSE = 5.6, SOON = 1.2 // seconds until the border has come in; how far it drifts; seconds of the one wide sweep at the first visit, which shows that the border can be moved; seconds from one signal to the next, and at least, while the visitor moves
 
 const brain = { c: 8, columns: 0, rows: 0, value: () => 0, leaves: [] } // its tiles, in whole pixels of the window. leaves[i]: when tile i goes, as a share of the way to Projects

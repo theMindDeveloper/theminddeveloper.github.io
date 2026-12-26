@@ -11,7 +11,7 @@ export default {
     const W = ".stage .words[data-screen=contact]"
     layer.innerHTML = `<template></template>`
     const find = (s) => words.querySelector(s), room = Object.assign(document.createElement("div"), { className: "room", ariaHidden: "true" }), said = find(".said"), address = find(".address"), mail = find("a[data-mail]"), sheet = document.querySelector("dialog.sheet"), root = document.documentElement
-    const ends = PICTURES[matchMedia("(max-width: 480px), (max-height: 480px)").matches ? "phone" : "wide"].map((name) => Object.assign(new Image(), { className: "end", alt: "", src: new URL(name, new URL("/assets/stage-ed049273/", location.href)).href })); find("h2").after(room); layer.append(...ends); await Promise.all(ends.map((i) => i.decode()))
+    const ends = PICTURES[matchMedia("(max-width: 480px), (max-height: 480px)").matches ? "phone" : "wide"].map((name) => Object.assign(new Image(), { className: "end", alt: "", src: new URL(name, new URL("/assets/stage-8cb123f0/", location.href)).href })); find("h2").after(room); layer.append(...ends); await Promise.all(ends.map((i) => i.decode()))
 
     // ---------- the address ----------
     find("[data-copy-address]").addEventListener("click", async (e) => {

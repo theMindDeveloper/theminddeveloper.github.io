@@ -1,7 +1,7 @@
 // The first screen at rest: at the front of the brain in the head, tissue already turns into square cells. Concept goes on with exactly these cells (brain.js: into): same grid, same signs, same front.
 // Only this small part is drawn, on a canvas of its own that belongs to the head. Everything else of the picture stays untouched.
 export const REST = 0.64, SPREAD = 0.48, TONE = 1, THROUGH = 0.12 // how far the front has come in at rest, 0 to 1 (1: as on Concept); how wide it thins out and how bright its cells are, both 1 on Concept; how much of the tissue is seen between them, 0 on Concept
-const A = "/assets/stage-ed049273/", CENTRE = [915, 632], clamp = (v) => Math.min(1, Math.max(0, v))
+const A = "/assets/stage-8cb123f0/", CENTRE = [915, 632], clamp = (v) => Math.min(1, Math.max(0, v))
 const chance = (x, y) => { const a = Math.imul(x + 4096, 1597334677), b = Math.imul(y + 4096, 3812015801); let n = Math.imul(a ^ b, 1597334677); n ^= n >>> 15; return (Math.imul(n, 2246822519) >>> 8) / 16777216 }
 const EDGE = 0.05, SWAY = 0.012, LONG = 14, STEP = 70 // how softly a cell comes; how far the front breathes and in how many seconds; ms between two pictures
 

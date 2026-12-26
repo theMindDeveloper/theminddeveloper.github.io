@@ -48,7 +48,7 @@ export async function stage() {
   function flatly(there, first, flat, dip) {
     if (pic) { for (const e of Object.values(flats)) e.style.visibility = ""; return }
     const s = S[p < 0.5 ? lo : hi], n = p < 0.5 ? 1 - p : p, o = S[p < 0.5 ? hi : lo], v = there && s.brain && (s.brain.view === "side" ? S[1] : s), f = v && v.field, name = v ? v.brain.view : "", V = VIEWS[name], B = v && ((f.phone && v.brain.phone) || v.brain), k = v && B.k * f.u
-    if (V && !flats[name]) flats[name] = name === "side" ? side : Object.assign(new Image(), { className: "side", alt: "", src: `/assets/stage-ed049273/${name}${innerWidth <= 480 ? "-phone" : ""}.webp` }); if (V && !flats[name].isConnected) side.closest("picture").after(flats[name])
+    if (V && !flats[name]) flats[name] = name === "side" ? side : Object.assign(new Image(), { className: "side", alt: "", src: `/assets/stage-8cb123f0/${name}${innerWidth <= 480 ? "-phone" : ""}.webp` }); if (V && !flats[name].isConnected) side.closest("picture").after(flats[name])
     for (const [m, e] of Object.entries(flats)) { e.style.visibility = m === name ? "visible" : ""; if (m === name) Object.assign(e.style, { opacity: first ? (flat ? dip(p) : p) : p === 0 || p === 1 || o.brain?.view === name ? 1 : dip(n), left: f.left + B.x * f.u - V[2] * k + "px", top: f.top + B.y * f.u - V[3] * k + "px", width: V[0] * k + "px", height: V[1] * k + "px", transform: V[4] ? `rotate(${V[4]}deg)` : "" }) }
   }
   // ---------- the large papers ----------

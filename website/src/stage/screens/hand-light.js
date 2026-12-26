@@ -143,7 +143,7 @@ export const width = (scale, F) => 1024 * scale * 1.08 * F.u * Math.min(2, F.dpr
 /** the hand at rest as a plain picture, for those who want less motion or have no graphics chip: nothing is drawn. Taken from the drawing below (assets/src/stage/hand-still.mjs); at: where it lies, in units of the stage */
 export function still(box) {
   const at = { desk: [133.48, 521.29, 428.76, 687.13], phone: [116, 260, 177, 288] }, el = Object.assign(new Image(), { alt: "", ariaHidden: "true" }); box.append(el)
-  return { still: true, el, size(F) { const [x, y, w, h] = at[F.phone ? "phone" : "desk"], src = `/assets/stage-ed049273/hand-still${F.phone ? "-phone" : ""}.webp`; if (el.getAttribute("src") !== src) el.src = src; el.style.cssText = `position:absolute;max-width:none;left:${F.left + x * F.u}px;top:${F.top + y * F.u}px;width:${w * F.u}px;height:${h * F.u}px` }, show() {}, ready() {} }
+  return { still: true, el, size(F) { const [x, y, w, h] = at[F.phone ? "phone" : "desk"], src = `/assets/stage-8cb123f0/hand-still${F.phone ? "-phone" : ""}.webp`; if (el.getAttribute("src") !== src) el.src = src; el.style.cssText = `position:absolute;max-width:none;left:${F.left + x * F.u}px;top:${F.top + y * F.u}px;width:${w * F.u}px;height:${h * F.u}px` }, show() {}, ready() {} }
 }
 export async function light(box, need) {
   const cv = Object.assign(document.createElement("canvas"), { ariaHidden: "true" }), gl = cv.getContext("webgl2", { antialias: true, alpha: true }); if (!gl) throw new Error("no WebGL2"); box.append(cv)

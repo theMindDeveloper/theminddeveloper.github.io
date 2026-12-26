@@ -26,7 +26,7 @@ export const SPINE = {
   near: 350, // on phones: how wide the brain comes in, in units; the stage is 390 wide
   words: t("A real human spine from anatomical sections, seen from the front and cut along the middle of the spinal cord. Its vertebrae turn into the machines of a rack: a switch, a firewall, three servers, storage and four small computers"), // for screen readers; the German sentence stands in studio/words/de.json under this one
 }
-const got = {}, picture = (one) => (got[one] ??= (async () => { const i = new Image(); i.src = new URL(`./${one}.webp`, new URL("/assets/stage-ed049273/", location.href)); await i.decode(); return i })())
+const got = {}, picture = (one) => (got[one] ??= (async () => { const i = new Image(); i.src = new URL(`./${one}.webp`, new URL("/assets/stage-8cb123f0/", location.href)); await i.decode(); return i })())
 /** the pictures of neck and back, for the screen after this one too, which draws the neck under its brain */
 export const necks = (phone) => Promise.all([SPINE.neck, SPINE.body].map((p) => picture(p[phone ? "phone" : "desk"])))
 /** From this share of the way to Minds on that screen draws the spine, so it stays with the brain. Up to there this one; nothing dissolves in between */

@@ -1,6 +1,6 @@
 // Draws the brain of the page. The screens never do that themselves: they only say which view they want and where it lies (see the top of stage.js).
 import { SPREAD, TONE, THROUGH } from "./rest.js"
-const A = "/assets/stage-ed049273/", clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
+const A = "/assets/stage-8cb123f0/", clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
 const PHONE = Math.min(screen.width, screen.height) <= 480 ? "-phone" : "" // a phone gets the same pictures with the pixels it can show, and half the points of the volume
 const mul = (a, b) => [a[0] * b[0] - a[1] * b[1], a[0] * b[1] + a[1] * b[0]], div = (a, b) => { const d = b[0] ** 2 + b[1] ** 2; return [(a[0] * b[0] + a[1] * b[1]) / d, (a[1] * b[0] - a[0] * b[1]) / d] }
 const CENTRE = [915, 632] // the middle of the brain on the slice (1760 x 1280)
