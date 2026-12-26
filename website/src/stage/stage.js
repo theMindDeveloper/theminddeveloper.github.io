@@ -20,6 +20,8 @@
 //  5. A phone held sideways (up to 480 px high): low.js gives every screen its own unit and says which part of its picture has to be seen; size() then gets that field, --u, --left, --top of the layer follow it. Words: last block of stage.css.
 //  6. After the last screen the page scrolls on freely: whatever stands behind </main> in index.html (the footer) follows in the flow, in its natural height. No section, no data-screen for it.
 //  Try it: http://localhost:4431/stage/?all#name    In the console: stage.at("name", time) shows a moment, stage.between("a", "b", 0.4) a moment of a movement.
+import { fit } from "./fit.js"
+import { steady } from "./height.js"
 import { picture } from "./brain.js"
 import { rest as atRest, REST } from "./rest.js"
 import { low } from "./low.js"
@@ -30,6 +32,7 @@ const LIGHT = 0.3, SHARP = 0.15 // seconds: the fold lights up; the sharp pictur
 export const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), soft = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t) }
 
 export async function stage() {
+  steady()
   const root = document.documentElement, $ = (s) => document.querySelector(s), box = $(".stage"), head = $("[data-head]"), img = head.querySelector("img"), say = $(".say"), tips = document.querySelectorAll(".tip, .tip-line"), side = $(".side")
   if (!new URLSearchParams(location.search).has("all")) for (const s of document.querySelectorAll("section[data-wait]")) { $(`.words[data-screen="${s.id}"]`)?.remove(); s.remove() }
   let weak = false; /* no graphics chip: the still pictures, as for those who want less motion */ let canvas = $(".scan"); const less = matchMedia("(prefers-reduced-motion: reduce)"), calm = { get matches() { return less.matches || weak }, addEventListener: (...a) => less.addEventListener(...a) }, upright = matchMedia("(max-aspect-ratio: 1/1), (max-width: 480px)"), sections = [...document.querySelectorAll("main > section")], last = sections.length - 1
@@ -105,11 +108,10 @@ export async function stage() {
   function read() {
     const was = want, y = clamp(scrollY / H(), 0, last), near = Math.round(y); if (Math.abs(y - near) < 0.004) { want = near; far = y }
     else if (y - far > FAR) { want = Math.ceil(y); far = y } else if (far - y > FAR) { want = Math.floor(y); far = y } else if (want > far ? y > far : y < far) far = y
-    if (glide) want = clamp(want, Math.max(0, base - glide), Math.min(last, base + glide))
     if (want !== was) jump = false
     go()
   }
-  const to = (n) => { stop(); glide = 0; n = clamp(n, 0, last); if (n !== want) jump = Math.abs(n - want) > 1; want = n; scrollTo({ top: want * H(), behavior: "instant" }); far = want; go() }
+  const to = (n) => { stop(); n = clamp(n, 0, last); if (n !== want) jump = Math.abs(n - want) > 1; want = n; scrollTo({ top: want * H(), behavior: "instant" }); far = want; go() }
   const rest = () => { clearTimeout(timer); const mine = ++turnOf; timer = setTimeout(() => requestAnimationFrame(() => setTimeout(() => mine === turnOf && lie())), QUIET) }, lie = () => { sum = 0; if (!touch && past <= 1 && !$("dialog[open]") && Math.abs(scrollY - want * H()) > 1) { if (performance.now() - hit > HELD) way = Math.sign(want - start); to(want) } } // nothing one sees moves with it: the page only comes to lie whole. One frame later, or a busy computer would hand over the rest of the same gesture afterwards and skip a screen
   // One push, however hard and long, asks for exactly one screen; the next push for the next one, at once, also while the stage still moves. A wheel or trackpad tells by its strength what belongs together: pulses that fall are the end of the same gesture, however late a busy computer hands them over; when they rise again, a new one begins.
   // Notches of a mouse wheel are all about equally strong, so a weak pulse is never one, and nothing that has come in a thick row (thick: pulses closer than 60 ms), which is a trackpad: a pause in it is only a busy computer, as long as the next pulse is no stronger (a new swipe begins weak and rises, which up sees). Within NOTCH ms they are one turn of the wheel, later a new one. Everything else that scrolls (scroll bar, keys of the browser) goes by the time, SAME ms
@@ -126,7 +128,6 @@ export async function stage() {
     if (past > 1 || (d > 0 && start === last)) { way = d; if (ours) { foot = clamp((stride ? foot : scrollY) + d * a, last * H(), root.scrollHeight - innerHeight); stride ||= requestAnimationFrame(walk) } } else if (!way && sum > Math.min(40, FAR * H())) { way = d; const n = clamp(start + d, 0, last); if (n !== want) { want = n; jump = false; if (ours) { stop(); far = n; scrollTo({ top: n * H(), behavior: "instant" }) } } go() } // asked here and not by the place of the page: Safari may have scrolled before it tells of the wheel
   }, { passive: false, capture: true }); let from = 0
   document.addEventListener("close", () => rest(), true) // a window over the page (the brain, the menu) has closed: the page comes to lie whole again
-  let glide = 0, base = 0, slid = 0 // after a swipe: how many screens it may move at most; where it began; the last movement
   let pulse = 0, begun = 0, start = 0, way = 0 // the last pulse; when and where the gesture began; the direction in which it has already moved the stage on, 0: not yet
   const beyond = () => { const was = past; past = Math.max(0, scrollY - last * H()); if (was > 1 && past <= 1 && !touch) { way = -1; start = last; begun = pulse = performance.now() } } // whoever comes back from there arrives at the last screen first
   const late = () => {
@@ -135,8 +136,30 @@ export async function stage() {
       pulse = t; if (Math.abs(d) < 0.004) return false; far = y; go(); return true
     }
     if (Math.abs(d) < 0.004) return false; if (t - pulse > SAME || t - begun > ONE) { start = want; way = 0; begun = t } pulse = t; if (touch || !way || Math.sign(d) !== way || Math.abs(d) > 0.6) { if (way && Math.sign(d) !== way) way = 0; return false } far = y; go(); return true }
-  addEventListener("scroll", () => { if ($("dialog[open]")) return; { const t = performance.now(); if (glide && t - slid > SAME) glide = 0; slid = t; const y = scrollY / H(), end = y > base ? base + glide : base - glide; if (glide && (Math.abs(y - base) - glide) * H() > 1 && end <= last) { want = far = Math.max(0, end); scrollTo({ top: want * H(), behavior: "instant" }); go() } if (!touch && way > 0 && start < last && t - hit < HELD && scrollY > last * H()) scrollTo({ top: last * H(), behavior: "instant" }) /* a push from an earlier screen ends at the last one; only the next push goes on to the foot of the page */ } beyond(); if (!late()) read(); rest() }, { passive: true })
-  addEventListener("touchstart", () => { touch = true; glide = 0; base = past > 1 ? last + 1 : want; way = 0; start = want; begun = performance.now() }, { passive: true }); for (const e of ["touchend", "touchcancel"]) addEventListener(e, () => { touch = false; glide = Math.max(1, Math.abs(want - base)); slid = performance.now(); rest() }, { passive: true })
+  let bent = -1e6; addEventListener("resize", () => { bent = performance.now() }) // when the window changes, some browsers move the page a little by themselves: that asks for no other screen
+  addEventListener("scroll", () => { if ($("dialog[open]")) return; if (past <= 1 && performance.now() - bent < 80) return rest(); { const t = performance.now(); if (!touch && way > 0 && start < last && t - hit < HELD && scrollY > last * H()) scrollTo({ top: last * H(), behavior: "instant" }) /* a push from an earlier screen ends at the last one; only the next push goes on to the foot of the page */ } beyond(); if (!late()) read(); rest() }, { passive: true })
+  // Fingers. As with the wheel, the browser never scrolls between two screens: its own scrolling runs on after the finger has left and works against ours, and it makes the bars of a phone slide, which changes the window in the middle of a movement.
+  // So a swipe is taken from it and asks for exactly one screen. Beyond the last screen the page follows the finger and runs out, moved by us as well. Left to the browser: two fingers, sideways, pulling down on the first screen (loading the page anew), and windows over the page
+  root.dataset.stage = ""; let swipe = null, coast = 0; const PULL = 26, foot_ = () => Math.max(last * H(), root.scrollHeight - innerHeight), halt = () => { cancelAnimationFrame(coast); coast = 0 }
+  addEventListener("touchstart", (e) => {
+    halt(); stop(); if (e.touches.length > 1 || $("dialog[open]") || (visualViewport?.scale ?? 1) > 1.01) { swipe = null; touch = e.touches.length > 0; return }
+    const f = e.touches[0]; touch = true; way = 0; start = want; begun = performance.now(); swipe = { x: f.clientX, y: f.clientY, at: Math.max(scrollY, want * H()), ours: false, done: false, free: past > 1, speed: 0, was: f.clientY, when: e.timeStamp }
+  }, { passive: true })
+  addEventListener("touchmove", (e) => {
+    if (!swipe) return; if (e.touches.length > 1) { swipe = null; return } const f = e.touches[0], up = swipe.y - f.clientY, side = Math.abs(swipe.x - f.clientX)
+    if (!swipe.ours) { if (!up && !side) return; if (side > Math.abs(up) || !e.cancelable || (up < 0 && start === 0 && scrollY <= 0)) { swipe = null; return } swipe.ours = true }
+    if (e.cancelable) e.preventDefault(); const dt = e.timeStamp - swipe.when; if (dt > 0) { swipe.speed = 0.6 * (swipe.was - f.clientY) / dt + 0.4 * swipe.speed; swipe.was = f.clientY; swipe.when = e.timeStamp } // px per ms, upwards positive
+    if (swipe.free || (start === last && up > 0 && !swipe.done)) { swipe.free = true; scrollTo({ top: clamp(swipe.at + up, last * H(), foot_()), behavior: "instant" }) } else if (!swipe.done && Math.abs(up) > PULL) turn(Math.sign(up))
+  }, { passive: false })
+  const turn = (d) => { swipe.done = true; const n = clamp(start + d, 0, last); if (n === want) return; want = far = n; jump = false; scrollTo({ top: n * H(), behavior: "instant" }); go() }
+  for (const kind of ["touchend", "touchcancel"]) addEventListener(kind, (e) => {
+    touch = e.touches.length > 0; if (swipe?.ours && kind === "touchend") {
+      const v = e.timeStamp - swipe.when > 80 ? 0 : swipe.speed
+      if (swipe.free) { let speed = v, then = performance.now(); const run = (t) => { const dt = Math.min(40, Math.max(0, t - then)), y = clamp(scrollY + speed * dt, last * H(), foot_()); then = t; speed *= Math.exp(-dt / 325); scrollTo({ top: y, behavior: "instant" }); coast = Math.abs(speed) > 0.03 && y > last * H() && y < foot_() ? requestAnimationFrame(run) : 0 }; if (Math.abs(v) > 0.05) coast = requestAnimationFrame(run) }
+      else if (!swipe.done && Math.abs(v) > 0.25) turn(Math.sign(v)) // a short quick flick
+    }
+    if (!touch) swipe = null; rest()
+  }, { passive: true })
   addEventListener("keydown", (e) => {
     const d = { ArrowDown: 1, PageDown: 1, " ": e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1, End: 99, Home: -99 }[e.key]
     if (!d || e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || $("dialog[open]") || e.target.closest?.("input, textarea, [contenteditable]") || (e.key === " " && e.target.closest?.("button, [role=button]")) ) return
@@ -152,21 +175,23 @@ export async function stage() {
     s.field = low.on ? low.field(s.name, s.words, field) : field; s.brain = low.on ? low.brain(s.name, s.own, s.field, field) : s.own; const own = s.field !== field, f = s.field, set = (e, n, v) => (own ? e?.style.setProperty(n, v + "px") : e?.style.removeProperty(n))
     set(s.layer, "--u", f.u); set(s.layer, "--left", f.left); set(s.layer, "--top", f.top); set(s.words, "--pu", f.u); set(s.words, "--pl", f.left - (own ? s.words.offsetLeft : 0)); set(s.words, "--pt", f.top - (own ? s.words.offsetTop : 0))
   }
+  const words = () => fit(box, upright.matches && innerWidth <= 480)
   function measure() {
+    words()
     const w = box.clientWidth, h = box.clientHeight, was = head.style.transform, q = (head.style.transform = "", head.getBoundingClientRect()), o = box.getBoundingClientRect(), on = (v) => Math.round(v * devicePixelRatio) / devicePixelRatio, x0 = on(q.left - o.left), y0 = on(q.top - o.top), wide = on(q.right - o.left) - x0, high = on(q.top + q.width * 1180 / 1240 - o.top) - y0, // the browser lays a picture on whole pixels, so the drawing does too
       phone = upright.matches, rail = parseFloat(getComputedStyle(root).getPropertyValue("--rail")) || 0, u = phone ? Math.min(w / 390, h / 844) : Math.min((w - rail) / 1440, h / 900); head.style.transform = was
     Object.assign(field, { w, h, u, left: (w - rail) / 2 - (phone ? 195 : 720) * u, top: h / 2 - (phone ? 422 : 450) * u, phone, dpr: Math.min(devicePixelRatio || 1, 3) })
     for (const s of S.slice(1)) place(s); const b1 = S[1]?.brain, c = b1 && { ...b1, ...(phone && !low.on ? b1.phone : {}) }, mid = [(w - rail) / 2, h / 2]
     pic?.measure(w, h, { left: x0, top: y0, width: wide, height: high, low: phone }, c ? { k: c.k * u, x: field.left + c.x * u, y: field.top + c.y * u, one: u, phone, mid } : { k: (phone ? 0.217 : 0.442) * u, x: (w - rail) / 2 + (phone ? 0 : -320) * u, y: h / 2 + (phone ? -232 : 14) * u, one: u, phone, mid }); for (const s of S) s.scene?.size?.(s.field ?? field); if (S[1]?.brain?.cells) front?.size({ left: x0, top: y0, width: wide, u, phone, dpr: field.dpr }, S[1].brain)
   }
-  let whole = ""; const again = (e) => { const now = [box.clientWidth, box.clientHeight, devicePixelRatio, upright.matches, low.on].join(); if (e?.type === "resize" && now === whole) return; whole = now; /* the bars of a phone come and go: the stage keeps its size, so nothing is made anew and the finger is not disturbed */ const on = past; measure(); const top = want * H() + on; if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" }); far = want; show() }; addEventListener("resize", again); for (const q of [upright, low.query]) q.addEventListener("change", again); /* Safari: at "resize" the media queries still answer as before the phone was turned */ calm.addEventListener("change", () => { show(); go() }); measure()
+  let whole = ""; const again = (e) => { const now = [box.clientWidth, box.clientHeight, devicePixelRatio, upright.matches, low.on].join(); if (e?.type === "resize" && now === whole) return; whole = now; /* the bars of a phone come and go: the stage keeps its size, so nothing is made anew and the finger is not disturbed */ const on = past; measure(); const top = want * H() + on; if (Math.abs(scrollY - top) > 1) scrollTo({ top, behavior: "instant" }); far = want; show() }; addEventListener("resize", again); for (const q of [upright, low.query]) q.addEventListener("change", again); /* Safari: at "resize" the media queries still answer as before the phone was turned */ calm.addEventListener("change", () => { show(); go() }); measure(); document.fonts.ready.then(() => { measure(); show() }); new MutationObserver(() => requestAnimationFrame(() => { measure(); show() })).observe(root, { attributeFilter: ["lang"] }) // other words, other lengths
   for (const s of S.slice(1)) { s.layer = Object.assign(document.createElement("div"), { className: "layer" }); s.layer.dataset.layer = s.name; s.layer.dataset.mayOverflow = ""; box.append(s.layer) } // all at once and in the order of the page: a later screen always lies over an earlier one
   // The brain waits for no screen. The scripts of the screens are small and come at once, for they say which view each one wants; their pictures come one after the other, the nearest screen first
   const drawing = picture(canvas, img, side).catch((e) => { weak = !!e.weak; console.warn("The stage", e) }), code = (s) => s.code ??= import(`./screens/${s.name}.js`).then(({ default: m }) => { s.own = m.brain ?? null; place(s); s.length = m.length ?? 0; return m }), pause = (ms) => new Promise((r) => setTimeout(r, ms))
   /** the pictures of one screen, once; at once if the stage is on its way there. Whoever is quicker sees the brain arrive, and the words and seconds of the screen begin when it is there (there). A screen that nobody waits for is set up while nothing moves */
   const come = (s) => s.come ??= (async () => {
     if (s.there) return
-    try { const m = await code(s); for (let i = 0; i < 20 && run && s.i !== lo && s.i !== hi && !document.hidden; i++) await pause(60); const scene = (await m.load?.({ layer: s.layer, words: s.words, phone: () => upright.matches, calm: () => calm.matches })) ?? {}; scene.size?.(s.field); s.scene = scene } catch (e) { console.warn("Screen", s.name, e) }
+    try { const m = await code(s); for (let i = 0; i < 20 && run && s.i !== lo && s.i !== hi && !document.hidden; i++) await pause(60); const scene = (await m.load?.({ layer: s.layer, words: s.words, phone: () => upright.matches, calm: () => calm.matches })) ?? {}; s.scene = scene; words() /* the screen has brought its own style */; scene.size?.(s.field) } catch (e) { console.warn("Screen", s.name, e) }
     s.there = true; show(); go()
   })()
   await Promise.all(S.slice(1).map((s) => code(s).catch(() => {}))); measure()

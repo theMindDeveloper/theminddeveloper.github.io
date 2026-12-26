@@ -18,14 +18,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #efefef; outline-offs
 .top .mark { width: 28px; height: 28px; margin-right: 11px; vertical-align: -7px; }
 
 /* The head: measured on the confirmed picture, 1440 x 900. --w is the width of the picture (1240 x 1180 units), --x what is free beside the whole on very wide screens */
-.hero { --w: min(69.66vw, 111.4svh); --x: max(0px, (100vw - 1.436 * var(--w)) / 2); position: relative; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; } /* clip: focus and search in the page cannot scroll it */
-.head-picture { position: absolute; left: calc(var(--x) - .1266 * var(--w)); top: max(4svh, 100svh - .951 * var(--w)); width: var(--w); }
+.hero { --w: min(69.66vw, calc(111.4 * var(--one, 1svh))); --x: max(0px, (100vw - 1.436 * var(--w)) / 2); position: relative; height: calc(100 * var(--one, 1svh)); min-height: 560px; overflow: hidden; overflow: clip; } /* clip: focus and search in the page cannot scroll it */
+.head-picture { position: absolute; left: calc(var(--x) - .1266 * var(--w)); top: max(calc(4 * var(--one, 1svh)), calc(100 * var(--one, 1svh)) - .951 * var(--w)); width: var(--w); }
 .head-picture img { display: block; width: 100%; height: auto; cursor: pointer; }
 .head-picture picture { display: block; }
 /* Unseen: where the brain of the picture lies. The opening starts exactly there. */
 [data-head-picture] { position: absolute; left: .12%; top: -1.66%; width: 99.59%; aspect-ratio: 1; pointer-events: none; }
 .say { position: absolute; left: calc(var(--x) + .8455 * var(--w)); right: var(--side); top: 76px; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
-h1 { font: 330 clamp(1.9rem, min(3.75vw, 6.6svh), 5rem)/1.08 var(--wide); letter-spacing: -.045em; }
+h1 { font: 330 clamp(1.9rem, min(3.75vw, calc(6.6 * var(--one, 1svh))), 5rem)/1.08 var(--wide); letter-spacing: -.045em; }
 h1 span { display: block; }
 .quiet { color: #a8a8a8; }
 /* The brain can be clicked: a word beside the head, a thin line to the brain. It stands on the black, never on the picture */
@@ -38,13 +38,13 @@ h1 span { display: block; }
 .say > .do { font-size: 1.0625rem; }
 .say > .small { margin-top: 2.2rem; color: #a8a8a8; font-size: 1rem; }
 
-.part { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 82svh; padding: 6rem var(--side); border-top: 1px solid #222; }
+.part { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: calc(82 * var(--one, 1svh)); padding: 6rem var(--side); border-top: 1px solid #222; }
 .step { margin-bottom: 1.1rem; color: #a8a8a8; }
 h2 { max-width: 13em; font: 280 clamp(2.1rem, 5.6vw, 6rem)/1.02 var(--wide); letter-spacing: -.05em; text-wrap: balance; }
 h2 + p { margin-top: 1.6rem; max-width: 26em; font-size: 1.3rem; }
 .part .do { margin-top: 2.2rem; }
 .with-hand { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 4vw; padding-bottom: 0; }
-.with-hand img { display: block; justify-self: center; width: auto; max-width: 100%; height: min(82svh, 52vw); object-fit: contain; object-position: bottom; }
+.with-hand img { display: block; justify-self: center; width: auto; max-width: 100%; height: min(calc(82 * var(--one, 1svh)), 52vw); object-fit: contain; object-position: bottom; }
 @media (prefers-reduced-motion: no-preference) {
   .waits > * { opacity: 0; translate: 0 22px; }
   .waits.here > * { opacity: 1; translate: 0; transition: opacity .7s cubic-bezier(.16, 1, .3, 1), translate .7s cubic-bezier(.16, 1, .3, 1); }
@@ -55,17 +55,17 @@ h2 + p { margin-top: 1.6rem; max-width: 26em; font-size: 1.3rem; }
 @media (max-aspect-ratio: 1/1), (max-width: 480px) {
   :root { --side: clamp(20px, 5vw, 56px); }
   .top { height: 60px; }
-  .hero { --w: min(118vw, 52svh); height: 100svh; min-height: 0; overflow: clip; display: flex; flex-direction: column; }
+  .hero { --w: min(118vw, calc(52 * var(--one, 1svh)) + var(--more, 0px)); height: calc(100 * var(--one, 1svh)); min-height: 0; overflow: clip; display: flex; flex-direction: column; }
   .head-picture { position: relative; left: auto; top: auto; margin: 44px 0 0 calc((100vw - 1.02 * var(--w)) / 2 - .03 * var(--w)); -webkit-mask: linear-gradient(#000 82%, #0000 99%); mask: linear-gradient(#000 82%, #0000 99%); }
   .say { position: static; padding: 0 var(--side) 1rem; justify-content: flex-start; margin-top: -1.2rem; }
   .tip { width: 3.4em; white-space: normal; font-size: .875rem; line-height: 1.2; } .do { display: flex; flex-wrap: wrap; gap: .6rem; } .do .button, .do .second { box-sizing: border-box; flex: 1 1 auto; min-height: 48px; padding: .85rem .7rem !important; font-size: .9375rem; text-align: center; }
   h1 { font-size: clamp(1.8rem, 8.4vw, 4rem); }
-  .say > p { margin-top: 1rem; font-size: min(1.125rem, 2.3svh); }
+  .say > p { margin-top: 1rem; font-size: min(1.125rem, calc(2.3 * var(--one, 1svh))); }
   .say > .small { margin-top: 1.1rem; }
-  .part { min-height: 62svh; padding-block: 4.5rem; }
+  .part { min-height: calc(62 * var(--one, 1svh)); padding-block: 4.5rem; }
   h2 { font-size: clamp(2.1rem, 10.5vw, 5.5rem); }
   .with-hand { display: flex; align-items: flex-start; gap: 2rem; padding-bottom: 0; }
-  .with-hand img { align-self: center; height: auto; width: min(100%, 60svh); }
+  .with-hand img { align-self: center; height: auto; width: min(100%, calc(60 * var(--one, 1svh))); }
 }
 @media (max-width: 700px) { .top .wide { display: none; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 620px) { .say > p { margin-top: .9rem; font-size: 1.05rem; } .say > .small { margin-top: .9rem; } }

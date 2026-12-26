@@ -21,14 +21,14 @@ a:focus-visible, button:focus-visible { outline: 2px solid #efefef; outline-offs
 .top .mark { width: 28px; height: 28px; margin-right: 11px; vertical-align: -7px; }
 
 /* The head: measured on the confirmed picture, 1440 x 900. --w is the width of the picture (1240 x 1180 units), --x what is free beside the whole on very wide screens */
-.hero { --w: min(69.66vw, 111.4svh); --x: max(0px, (100vw - 1.436 * var(--w)) / 2); position: relative; height: 100svh; min-height: 560px; overflow: hidden; overflow: clip; } /* clip: focus and search in the page cannot scroll it */
-.head-picture { position: absolute; left: calc(var(--x) - .1266 * var(--w)); top: max(4svh, 100svh - .951 * var(--w)); width: var(--w); }
+.hero { --w: min(69.66vw, calc(111.4 * var(--one, 1svh))); --x: max(0px, (100vw - 1.436 * var(--w)) / 2); position: relative; height: calc(100 * var(--one, 1svh)); min-height: 560px; overflow: hidden; overflow: clip; } /* clip: focus and search in the page cannot scroll it */
+.head-picture { position: absolute; left: calc(var(--x) - .1266 * var(--w)); top: max(calc(4 * var(--one, 1svh)), calc(100 * var(--one, 1svh)) - .951 * var(--w)); width: var(--w); }
 .head-picture img { display: block; width: 100%; height: auto; cursor: pointer; }
 .head-picture picture { display: block; }
 /* Unseen: where the brain of the picture lies. The opening starts exactly there. */
 [data-head-picture] { position: absolute; left: .12%; top: -1.66%; width: 99.59%; aspect-ratio: 1; pointer-events: none; }
 .say { position: absolute; left: calc(var(--x) + .8455 * var(--w)); right: var(--side); top: 76px; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
-h1 { font: 330 clamp(1.9rem, min(3.75vw, 6.6svh), 5rem)/1.08 var(--wide); letter-spacing: -.045em; }
+h1 { font: 330 clamp(1.9rem, min(3.75vw, calc(6.6 * var(--one, 1svh))), 5rem)/1.08 var(--wide); letter-spacing: -.045em; }
 h1 span { display: block; }
 .quiet { color: #a8a8a8; }
 /* The brain can be clicked: a word beside the head, a thin line to the brain. It stands on the black, never on the picture */
@@ -41,13 +41,13 @@ h1 span { display: block; }
 .say > .do { font-size: 1.0625rem; }
 .say > .small { margin-top: 2.2rem; color: #a8a8a8; font-size: 1rem; }
 
-.part { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: 82svh; padding: 6rem var(--side); border-top: 1px solid #222; }
+.part { box-sizing: border-box; display: flex; flex-direction: column; justify-content: center; min-height: calc(82 * var(--one, 1svh)); padding: 6rem var(--side); border-top: 1px solid #222; }
 .step { margin-bottom: 1.1rem; color: #a8a8a8; }
 h2 { max-width: 13em; font: 280 clamp(2.1rem, 5.6vw, 6rem)/1.02 var(--wide); letter-spacing: -.05em; text-wrap: balance; }
 h2 + p { margin-top: 1.6rem; max-width: 26em; font-size: 1.3rem; }
 .part .do { margin-top: 2.2rem; }
 .with-hand { display: grid; grid-template-columns: 1.15fr 1fr; align-items: center; gap: 4vw; padding-bottom: 0; }
-.with-hand img { display: block; justify-self: center; width: auto; max-width: 100%; height: min(82svh, 52vw); object-fit: contain; object-position: bottom; }
+.with-hand img { display: block; justify-self: center; width: auto; max-width: 100%; height: min(calc(82 * var(--one, 1svh)), 52vw); object-fit: contain; object-position: bottom; }
 @media (prefers-reduced-motion: no-preference) {
   .waits > * { opacity: 0; translate: 0 22px; }
   .waits.here > * { opacity: 1; translate: 0; transition: opacity .7s cubic-bezier(.16, 1, .3, 1), translate .7s cubic-bezier(.16, 1, .3, 1); }
@@ -58,17 +58,17 @@ h2 + p { margin-top: 1.6rem; max-width: 26em; font-size: 1.3rem; }
 @media (max-aspect-ratio: 1/1), (max-width: 480px) {
   :root { --side: clamp(20px, 5vw, 56px); }
   .top { height: 60px; }
-  .hero { --w: min(118vw, 52svh); height: 100svh; min-height: 0; overflow: clip; display: flex; flex-direction: column; }
+  .hero { --w: min(118vw, calc(52 * var(--one, 1svh)) + var(--more, 0px)); height: calc(100 * var(--one, 1svh)); min-height: 0; overflow: clip; display: flex; flex-direction: column; }
   .head-picture { position: relative; left: auto; top: auto; margin: 44px 0 0 calc((100vw - 1.02 * var(--w)) / 2 - .03 * var(--w)); -webkit-mask: linear-gradient(#000 82%, #0000 99%); mask: linear-gradient(#000 82%, #0000 99%); }
   .say { position: static; padding: 0 var(--side) 1rem; justify-content: flex-start; margin-top: -1.2rem; }
   .tip { width: 3.4em; white-space: normal; font-size: .875rem; line-height: 1.2; } .do { display: flex; flex-wrap: wrap; gap: .6rem; } .do .button, .do .second { box-sizing: border-box; flex: 1 1 auto; min-height: 48px; padding: .85rem .7rem !important; font-size: .9375rem; text-align: center; }
   h1 { font-size: clamp(1.8rem, 8.4vw, 4rem); }
-  .say > p { margin-top: 1rem; font-size: min(1.125rem, 2.3svh); }
+  .say > p { margin-top: 1rem; font-size: min(1.125rem, calc(2.3 * var(--one, 1svh))); }
   .say > .small { margin-top: 1.1rem; }
-  .part { min-height: 62svh; padding-block: 4.5rem; }
+  .part { min-height: calc(62 * var(--one, 1svh)); padding-block: 4.5rem; }
   h2 { font-size: clamp(2.1rem, 10.5vw, 5.5rem); }
   .with-hand { display: flex; align-items: flex-start; gap: 2rem; padding-bottom: 0; }
-  .with-hand img { align-self: center; height: auto; width: min(100%, 60svh); }
+  .with-hand img { align-self: center; height: auto; width: min(100%, calc(60 * var(--one, 1svh))); }
 }
 @media (max-width: 700px) { .top .wide { display: none; } }
 @media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 620px) { .say > p { margin-top: .9rem; font-size: 1.05rem; } .say > .small { margin-top: .9rem; } }
@@ -77,12 +77,14 @@ h2 + p { margin-top: 1.6rem; max-width: 26em; font-size: 1.3rem; }
 
 /* stage.css */
 /* The one stage. Words and picture stand still; sections only give the page its length. Units as in stills/: 1440 x 900, --u is one of them */
-:root { --rail: 0px; --u: min((100vw - var(--rail)) / 1440, 100svh / 900); --left: calc((100vw - var(--rail) - 1440 * var(--u)) / 2); --top: calc((100svh - 900 * var(--u)) / 2); --side: calc(var(--left) + 40 * var(--u)); --panel: #191919; --raised: #2c2c2c; --quiet: #a8a8a8; scrollbar-width: none; }
-@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { :root { --rail: 106px; } .stage .hero { --w: min(.652 * (100vw - var(--rail)), 111.4svh); --x: max(0px, (100vw - var(--rail) - 1.436 * var(--w)) / 2); } .stage .say { right: calc(var(--side) + var(--rail)); } } /* the column of the time line; the field of the page is centred in what is left of it. stage.js reads it too */
+/* --one: a hundredth of the height of the window. height.js holds it still on phones and tablets, where the bars of the browser come and go */
+:root { --one: 1svh; --rail: 0px; --u: min((100vw - var(--rail)) / 1440, calc(100 * var(--one)) / 900); --left: calc((100vw - var(--rail) - 1440 * var(--u)) / 2); --top: calc((calc(100 * var(--one)) - 900 * var(--u)) / 2); --side: calc(var(--left) + 40 * var(--u)); --panel: #191919; --raised: #2c2c2c; --quiet: #a8a8a8; scrollbar-width: none; }
+@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { :root { --rail: 106px; } .stage .hero { --w: min(.652 * (100vw - var(--rail)), calc(111.4 * var(--one))); --x: max(0px, (100vw - var(--rail) - 1.436 * var(--w)) / 2); } .stage .say { right: calc(var(--side) + var(--rail)); } } /* the column of the time line; the field of the page is centred in what is left of it. stage.js reads it too */
 ::-webkit-scrollbar { display: none; }
-main > section { height: 100svh; }
+@media (scripting: enabled) { html:not([data-plain], [data-stage]) main { touch-action: pinch-zoom; } } /* until the stage can answer a swipe (stage.js sets data-stage), the browser does not scroll by itself either */
+main > section { height: calc(100 * var(--one)); }
 /* The stage sticks while the sections pass. After the last one it moves up like any part of a page, and the footer follows */
-.stage { position: sticky; z-index: 1; top: 0; height: 100svh; overflow: hidden; overflow: clip; background: #000; } .stage + section { margin-top: -100svh; }
+.stage { position: sticky; z-index: 1; top: 0; height: calc(100 * var(--one)); overflow: hidden; overflow: clip; background: #000; } .stage + section { margin-top: calc(-100 * var(--one)); }
 .stage .hero { min-height: 0; }
 .head-opens .stage { overflow: visible; }
 .top { position: fixed; }
@@ -91,7 +93,7 @@ main > section { height: 100svh; }
 .layer { position: absolute; inset: 0; z-index: 2; visibility: hidden; pointer-events: none; }
 .paper { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* The slice as a plain picture: only for browsers without a graphics card */
-.side { position: absolute; left: calc(var(--left) + (400 - 915 * .442) * var(--u)); top: calc(50svh + (14 - 632 * .442) * var(--u)); width: calc(1760 * .442 * var(--u)); height: auto; opacity: 0; pointer-events: none; visibility: hidden; }
+.side { position: absolute; left: calc(var(--left) + (400 - 915 * .442) * var(--u)); top: calc(calc(50 * var(--one)) + (14 - 632 * .442) * var(--u)); width: calc(1760 * .442 * var(--u)); height: auto; opacity: 0; pointer-events: none; visibility: hidden; }
 /* The hint stands above the drawing, so that it can fade like the words */
 .tip { width: min-content; } @media (max-aspect-ratio: 1/1), (max-width: 480px) { .tip .mouse { display: none; } .tip .finger { display: inline; } } /* beside the head there is room for "Tap the", not for "Click the" */ .scan { z-index: 1; } .tip, .tip-line { z-index: 2; } .say { z-index: 2; }
 .moving .tip, .moving .tip-line, .moving .say { transition: none; }
@@ -115,7 +117,7 @@ main > section { height: 100svh; }
 /* The header is one black bar with a sharp lower edge, always there, on a layer of its own: nothing in it is switched or drawn again while the stage moves. No elastic pull at the ends of the page, it would drag the header along */
 html { overscroll-behavior-y: none; } .top { transform: translateZ(0); backface-visibility: hidden; } .top::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--side) * -1); background: #000; pointer-events: none; }
 /* The head never starts above the lower edge of the header: the skull begins 3.1 % below the top of its picture */
-@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (min-height: 481px) { .stage .head-picture { top: max(84px - .031 * var(--w), 100svh - .951 * var(--w)); } } @media (max-aspect-ratio: 1/1), (max-width: 480px) { .stage .head-picture { margin-top: 56px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (min-height: 481px) { .stage .head-picture { top: max(84px - .031 * var(--w), calc(100 * var(--one)) - .951 * var(--w)); } } @media (max-aspect-ratio: 1/1), (max-width: 480px) { .stage .head-picture { margin-top: 56px; } }
 /* The second button of the first screen: a filled, raised field */
 .do .second { border: 0; background: var(--raised); } .do .second:hover { background: #3a3a3a; }
 /* The footer: a normal one, below the page */
@@ -128,7 +130,7 @@ html { overscroll-behavior-y: none; } .top { transform: translateZ(0); backface-
 .line a::before { content: ""; position: absolute; left: 8px; top: 13.5px; box-sizing: border-box; width: 7px; height: 7px; border: 1px solid currentColor; } .line a::after { content: ""; position: absolute; left: 11px; top: 27px; width: 1px; height: 14px; background: #3c3c3c; } .line > ol > li:last-child a::after { display: none; }
 .line .past a { color: #b8b8b8; } .line .past a::before { background: currentColor; } .line .past a::after { background: #b8b8b8; } .line .now a { color: #fff; font-weight: 600; } .line a:hover { color: #fff; } .line :is(.now a, a:hover) .icon { opacity: 1; } .line :is(.now a, a:hover)::before { visibility: hidden; }
 .line span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.line > ol::before { content: ""; position: absolute; z-index: -1; right: -2px; top: calc(50% - 24px); translate: 0 -50%; width: min(var(--side), 64px); height: 100svh; background: linear-gradient(to left, #000 85%, #0000); pointer-events: none; } /* a picture that runs out of the window ends before the line */
+.line > ol::before { content: ""; position: absolute; z-index: -1; right: -2px; top: calc(50% - 24px); translate: 0 -50%; width: min(var(--side), 64px); height: calc(100 * var(--one)); background: linear-gradient(to left, #000 85%, #0000); pointer-events: none; } /* a picture that runs out of the window ends before the line */
 @media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
   .line { --gap: clamp(6px, var(--side) - 24px, 14px); right: var(--gap); width: 126px; } .line a { gap: 8px; } .line > ol::before { right: calc(-1 * var(--gap)); width: min(134px + var(--gap), var(--rail) + var(--side) - 1px); background: linear-gradient(to left, #000 97%, #0000); } .line a { width: auto; } .line span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
 }
@@ -155,7 +157,7 @@ h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; heigh
 .words .ref .icon { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; }
 
 .words { z-index: 3; --up: 0; }
-.words { position: absolute; left: calc(var(--left) + 848 * var(--u)); top: calc(50svh - (330 + var(--up)) * var(--u)); width: calc(552 * var(--u)); opacity: 0; pointer-events: none; }
+.words { position: absolute; left: calc(var(--left) + 848 * var(--u)); top: calc(calc(50 * var(--one)) - (330 + var(--up)) * var(--u)); width: calc(552 * var(--u)); opacity: 0; pointer-events: none; }
 .words .step { margin: 0; color: #a8a8a8; font-size: max(15px, 17 * var(--u)); line-height: 1.41; }
 .words h2 { max-width: none; text-wrap: wrap; margin-top: calc(12 * var(--u)); font: 330 calc(44 * var(--u))/1.09 var(--wide); letter-spacing: -.045em; }
 .words .text { margin-top: calc(20 * var(--u)); max-width: 27.4em; font-size: max(16px, 19 * var(--u)); line-height: 1.47; text-wrap: pretty; }
@@ -165,28 +167,28 @@ h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; heigh
 
 
 @media (max-aspect-ratio: 1/1), (max-width: 480px) {
-  :root { --side: clamp(20px, 5vw, 56px); --u: min(100vw / 390, 100svh / 844); --left: calc((100vw - 390 * var(--u)) / 2); --top: calc((100svh - 844 * var(--u)) / 2); }
-  .side { left: calc(var(--left) + (195 - 915 * .217) * var(--u)); top: calc(50svh + (-232 - 632 * .217) * var(--u)); width: calc(1760 * .217 * var(--u)); }
+  :root { --side: clamp(20px, 5vw, 56px); --u: min(100vw / 390, calc(100 * var(--one)) / 844); --left: calc((100vw - 390 * var(--u)) / 2); --top: calc((calc(100 * var(--one)) - 844 * var(--u)) / 2); }
+  .side { left: calc(var(--left) + (195 - 915 * .217) * var(--u)); top: calc(calc(50 * var(--one)) + (-232 - 632 * .217) * var(--u)); width: calc(1760 * .217 * var(--u)); }
   .head-picture { -webkit-mask: none; mask: none; } .head-picture picture { -webkit-mask: linear-gradient(#000 82%, #0000 99%); mask: linear-gradient(#000 82%, #0000 99%); }
-  .words { left: var(--side); right: var(--side); top: calc(50svh + 153 * var(--u)); width: auto; }
+  .words { left: var(--side); right: var(--side); top: calc(50 * var(--one) + 153 * var(--u)); width: auto; } .words > .step { margin-top: var(--drop, 0px); } /* --drop, --read, --more: fit.js */
   .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } .top .button { padding: 0 14px; line-height: 36px; font-size: 15px; }
-  h1 { font-size: min(8.4vw, 4.4svh); } .words .ref :is(a, button) { padding: 8px 0; } .words .ref { margin-block: -2px -8px; }
+  h1 { font-size: min(8.4vw, calc(4.4 * var(--one))); } .words .ref :is(a, button) { padding: 8px 0; } .words .ref { margin-block: -2px -8px; }
   .hero :is(.tip, .tip-line) { translate: min(0px, 50vw - var(--side) - .306 * var(--w) - 54px); } /* the hint and its line end at the margin */
   .foot { grid-template-columns: 1fr max-content; gap: 20px 12px; padding: 40px var(--side) 48px; } .foot nav { font-size: 14px; } .foot .who { grid-column: 1 / 3; } .foot .who p { margin-top: 12px; }
   .stage .words[data-screen=product] .ref { margin-top: calc(10 * var(--u)); }
   .words h2 { margin-top: calc(8 * var(--u)); font-size: calc(30 * var(--u)); line-height: 1.1; }
-  .words .text { margin-top: calc(12 * var(--u)); font-size: max(15px, 17 * var(--u)); line-height: 1.41; }
+  .words .text { margin-top: calc(12 * var(--u)); font-size: max(var(--read, 15px), 17 * var(--u)); line-height: 1.41; }
   .words .ref { margin-top: calc(10 * var(--u)); font-size: max(14px, 14 * var(--u)); line-height: 1.43; }
 }
 /* A phone held sideways: the words begin higher */
 /* A phone held sideways (up to 480 px high): the words in one column, the picture fills the rest. low.js gives every picture its own unit; the words hear of it as --pu, --pl, --pt */
 @media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) {
-  :root { --side: max(24px, (100vw - 232svh) / 2); --col: clamp(236px, 34vw, 320px); }
+  :root { --side: max(24px, (100vw - calc(232 * var(--one))) / 2); --col: clamp(236px, 34vw, 320px); }
   .top { height: 52px; } .top .button { padding: 0 14px; font-size: 15px; line-height: 34px; } .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } 
   .ways-all nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } .ways-all nav a { min-height: 56px; font-size: 22px; } .ways-all .bar { height: 52px; } .ways-all { padding-bottom: 16px; }
   /* the first screen: the whole head under the header, the words beside it */
-  .hero { --w: min(46vw, (100svh - 56px) / .951); min-height: 0; } .head-picture { left: calc(var(--side) - .02 * var(--w)); top: calc(100svh - .951 * var(--w)); }
-  .say { left: calc(var(--side) + 1.02 * var(--w)); top: 52px; } h1 { font-size: min(4.1vw, 8.8svh, 40px); } .say > p { margin-top: 10px; max-width: 27em; font-size: 15px; line-height: 1.4; } .say > .do { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 14px; font-size: 15px; } .do .button, .do .second { padding: 11px 14px !important; font-size: 15px; line-height: 20px; white-space: nowrap; } .tip { font-size: 14px; }
+  .hero { --w: min(46vw, (calc(100 * var(--one)) - 56px) / .951); min-height: 0; } .head-picture { left: calc(var(--side) - .02 * var(--w)); top: calc(calc(100 * var(--one)) - .951 * var(--w)); }
+  .say { left: calc(var(--side) + 1.02 * var(--w)); top: 52px; } h1 { font-size: min(4.1vw, calc(8.8 * var(--one)), 40px); } .say > p { margin-top: 10px; max-width: 27em; font-size: 15px; line-height: 1.4; } .say > .do { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 14px; font-size: 15px; } .do .button, .do .second { padding: 11px 14px !important; font-size: 15px; line-height: 20px; white-space: nowrap; } .tip { font-size: 14px; }
   .layer { transform-origin: 0 0; }
   /* the words of all others */
   .stage .words:not(.foot) { left: auto; right: var(--side); top: 64px; width: var(--col); } .stage .words:is([data-screen=product], [data-screen=infrastructure], [data-screen=minds]) { left: var(--side); right: auto; } .stage .words:is([data-screen=product], [data-screen=infrastructure]) { width: clamp(236px, 42vw, 380px); }
@@ -210,13 +212,13 @@ h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; heigh
 @media (pointer: coarse) and (max-width: 1099px), (pointer: coarse) and (max-height: 599px) { .line { pointer-events: none; } .line a { visibility: hidden; } .line a:is(*, *)::after, .line li:not(.now) a::before, .line .now .icon { visibility: visible; } }
 /* Where the margin is too narrow, only the squares. For fingers they are only a sign, as small as the margin: the menu leads to the parts */
 @media (pointer: coarse) and (min-width: 1100px) and (min-height: 600px) { .line { line-height: 44px; } .line a { height: 44px; } .line a::before { top: 18.5px; } .line a::after { top: 32px; height: 24px; } } /* a large tablet: rows as high as a finger needs */
-@media (min-width: 1100px) and (max-width: 1300px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { .stage .words[data-screen=minds] :is(.text, .ref:not(.mine)) { position: relative; top: calc(-1 * clamp(clamp(0px, (100svh - 620px) * .2, 16px), var(--top) * .6, 56px)); } .stage .words[data-screen=minds] .ref:not(.mine) { margin-top: 6px; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 0 6px #000; } } /* beside the column of the line the second link would lie on the brain and end under the line */
+@media (min-width: 1100px) and (max-width: 1300px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { .stage .words[data-screen=minds] :is(.text, .ref:not(.mine)) { position: relative; top: calc(-1 * clamp(clamp(0px, (calc(100 * var(--one)) - 620px) * .2, 16px), var(--top) * .6, 56px)); } .stage .words[data-screen=minds] .ref:not(.mine) { margin-top: 6px; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 0 6px #000; } } /* beside the column of the line the second link would lie on the brain and end under the line */
 @media (pointer: coarse) and (min-width: 1100px) and (max-width: 1300px) and (min-height: 600px) { .stage .words[data-screen=minds] .ref:not(.mine) a { margin-block: -6px; } }
 @media (max-width: 480px), (max-height: 480px) { .line { right: 2px; top: 50%; pointer-events: none; } .line :is(.icon, span), .line > ol::before, .line a::after { display: none; } .line a { width: 12px; height: 11px; padding: 0; } .line a::before { left: 3px; top: 3px; width: 5px; height: 5px; border-color: #8e8e8e; background: #000; } .line .past a::before { background: #a8a8a8; border-color: #a8a8a8; } .line .now a::before { visibility: visible; left: 2px; top: 1px; width: 8px; height: 8px; border-color: #efefef; background: #efefef; } }
 /* A short phone: the words move closer together, so that the link below them keeps away from the edge */
 @media (max-aspect-ratio: 1/1) and (max-width: 480px) { .say > .do:lang(de) { display: flex; gap: 8px; } .do:lang(de) :is(.button, .second) { flex: 1 1 auto; box-sizing: border-box; margin: 0; padding-inline: 6px !important; font-size: min(16px, 4.1vw); text-align: center; white-space: nowrap; } } /* "Auf LinkedIn schreiben" is long: side by side as in English */
 .foot .name + p { text-wrap: balance; }
-@media (max-aspect-ratio: 1/1) and (max-width: 480px) and (max-height: 700px) { .stage .words:not(.foot) h2 { margin-top: calc(4 * var(--u)); } .stage .words:not(.foot) .text { margin-top: calc(6 * var(--u)); line-height: 1.36; } .stage .words[data-screen]:not(.foot) .ref { margin-top: 0; } .stage .words[data-screen]:not([data-screen=contact], [data-screen=projects], [data-screen=minds], [data-screen=infrastructure], .foot) { top: calc(50svh + 149 * var(--u)); } }
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) and (max-height: 700px) { .stage .words:not(.foot) h2 { margin-top: calc(4 * var(--u)); } .stage .words:not(.foot) .text { margin-top: calc(6 * var(--u)); line-height: 1.36; } .stage .words[data-screen]:not(.foot) .ref { margin-top: 0; } .stage .words[data-screen]:not([data-screen=contact], [data-screen=projects], [data-screen=minds], [data-screen=infrastructure], .foot) { top: calc(50 * var(--one) + 149 * var(--u)); } }
 /* A phone held sideways: the footer in one row */
 @media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { .foot { grid-template-columns: 1fr max-content max-content; gap: 24px 40px; padding: 28px var(--side) 32px; } .foot > :is(.who, .parts, .people) { grid-column: auto; } }
 @media (max-width: 345px) { .foot { grid-template-columns: 1fr; } .foot > * { grid-column: auto !important; } }
@@ -224,8 +226,8 @@ h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; heigh
 /* German: longer words. The headline is a little smaller, so that its three lines end before the line at the edge */
 :lang(de) h1 { font-size: calc(46 * var(--u)); } :lang(de) .words h2 { text-wrap: balance; }
 :lang(de) .words[data-screen=analysis] .text { max-width: none; }
-@media (max-aspect-ratio: 1/1), (max-width: 480px) { :lang(de) .words[data-screen=design] h2 { font-size: calc(27 * var(--u)); } :lang(de) h1 { font-size: min(7.55vw, 4.1svh); } }
-@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { :lang(de) h1 { font-size: min(3.7vw, 8svh, 36px); } }
+@media (max-aspect-ratio: 1/1), (max-width: 480px) { :lang(de) .words[data-screen=design] h2 { font-size: calc(27 * var(--u)); } :lang(de) h1 { font-size: min(7.55vw, calc(4.1 * var(--one))); } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { :lang(de) h1 { font-size: min(3.7vw, calc(8 * var(--one)), 36px); } }
 @media (max-width: 379px) { :lang(de) .foot nav { font-size: 13px; } :lang(de) .ways-all nav a { font-size: 23px; } }
 
 /* The smallest phones (320 px) and narrow windows down to 260 px, as a page enlarged on a phone has them. Below that the site shows its plain page (website/public/plain.js) */
@@ -238,7 +240,7 @@ h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; heigh
 }
 @media (max-width: 345px) and (max-height: 600px) { .stage .say > .do:lang(en) { flex-wrap: nowrap; gap: 8px; } .stage .say > .do:lang(en) :is(.button, .second) { flex: 1 1 auto; margin: 0; padding-inline: 6px !important; font-size: 15px; white-space: nowrap; } .stage .words:not(.foot) .step { line-height: 1.25; } .stage .words[data-screen]:not([data-screen=contact], .foot) .text { margin-top: 2px; font-size: 14px; line-height: 1.33; } }
 @media (max-width: 300px) {
-  .top.top > .button { display: none; } /* the menu has it too */ .stage .hero { --w: min(108vw, 52svh); } .stage .hero :is(.tip, .tip-line) { display: none; } /* beside the head there is no room; the button below says the same */
+  .top.top > .button { display: none; } /* the menu has it too */ .stage .hero { --w: min(108vw, calc(52 * var(--one))); } .stage .hero :is(.tip, .tip-line) { display: none; } /* beside the head there is no room; the button below says the same */
   .stage .say > .do:lang(de) :is(.button, .second) { font-size: 15px; }
   .stage .words[data-screen] .met { gap: 8px; font-size: 12px; letter-spacing: -.045em; }
   .stage .words[data-screen=minds] .ref a { white-space: normal; } .stage .words[data-screen]:not([data-screen=contact], .foot) .text { font-size: 14px; line-height: 1.33; } .stage .words[data-screen=projects][data-screen][data-screen] li b { font-size: calc(21 * var(--u)); } .stage .words[data-screen=contact][data-screen][data-screen] .address { font-size: 13px; letter-spacing: -.055em; white-space: nowrap; } :lang(de) .stage h1 { font-size: 7.2vw; }
