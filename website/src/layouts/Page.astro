@@ -1,0 +1,30 @@
+---
+/** The page, in one language. Its parts in src/stage/ are copies from the studio (scripts/take-over.mjs); what is written by hand stands here and in src/scripts/. */
+import SiteLayout from '@/layouts/SiteLayout.astro';
+import { site, type Language } from '@/content/site';
+import Footer from '@/stage/Footer.astro';
+import Header from '@/stage/Header.astro';
+import Hero from '@/stage/Hero.astro';
+import Sections from '@/stage/Sections.astro';
+import FooterDe from '@/stage/de/Footer.astro';
+import HeaderDe from '@/stage/de/Header.astro';
+import HeroDe from '@/stage/de/Hero.astro';
+import SectionsDe from '@/stage/de/Sections.astro';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const [Top, First, Rest, End] = language === 'de' ? [HeaderDe, HeroDe, SectionsDe, FooterDe] : [Header, Hero, Sections, Footer];
+---
+
+<SiteLayout title={site[language].title} description={site[language].description} language={language}>
+  <Top slot="header" />
+  <div class="stage"><First /></div>
+  <Rest />
+  <End slot="footer" />
+  <script>
+    import '../stage/start.js';
+  </script>
+</SiteLayout>

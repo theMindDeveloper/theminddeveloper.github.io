@@ -1,0 +1,38 @@
+---
+import '@/stage/stage.css';
+import '@/styles/site.css';
+import Data from './Data.astro';
+import Head from './Head.astro';
+import { website } from '@/content/data';
+import { HOME, say, spoken, type Language } from '@/content/site';
+
+interface Props {
+  title: string;
+  description: string;
+  language: Language;
+}
+
+const { title, description, language } = Astro.props;
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Head {title} {description} {language} pair={HOME} />
+    <Data data={website(Astro.site!, language, HOME[language])} />
+    {language === 'de' && <script is:inline type="application/json" id="german" set:html={spoken()} />}
+    {/* Without script, or if it breaks: the same words as a plain page */}
+    <noscript><link rel="stylesheet" href="/plain.css" /></noscript>
+    <script is:inline src="/plain.js"></script>
+  </head>
+  <body>
+    <a class="skip" href="#content">{say('Skip to content', language)}</a>
+    <slot name="header" />
+    <main id="content" tabindex="-1">
+      <slot />
+    </main>
+    <slot name="footer" />
+  </body>
+</html>

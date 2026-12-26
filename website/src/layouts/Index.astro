@@ -1,0 +1,56 @@
+---
+/** The index of the brain as plain HTML: every category with its pages, each with its one line. The 3D view covers it as soon as it can start (public/brain-first.js). */
+import Icon from './Icon.astro';
+import Rows from './Rows.astro';
+import Side from './Side.astro';
+import { INDEX, say, type Language } from '@/content/site';
+import { brain } from '../../scripts/brain-pages.mjs';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const { walk, index } = brain(language);
+/** The names of the notes are English on both pages */
+const lang = language === 'de' ? 'en' : undefined;
+const zip = index.zip;
+const size = zip && (zip.bytes >= 950_000 ? `${(zip.bytes / 1e6).toLocaleString(language, { maximumFractionDigits: 1 })} MB` : `${Math.max(1, Math.round(zip.bytes / 1e3))} KB`);
+---
+
+<div class="note-page index">
+  <div class="page">
+    <Side label={say('Topics', language)} rows={walk.map(({ topic, deep }) => ({ to: `#topic-${topic.id}`, name: topic.name, deep, lang }))} folds />
+    <div class="sheet">
+      {/* The heading of the page is "My brain in 3D" (Brain.astro) */}
+      <h2 class="title">{say('Index', language)}</h2>
+      <div class="text"><p>{say(INDEX, language)}</p></div>
+      {
+        zip && (
+          <p class="take">
+            <a href={zip.file} download>
+              <Icon name="load" />
+              <span>
+                <span>{say('Download my brain', language)}</span>
+                <span class="more">{`${say('Markdown files and pictures, opens in Obsidian', language)}, ${size}`}</span>
+              </span>
+            </a>
+          </p>
+        )
+      }
+      <div class="contents">
+        {
+          walk.map(({ topic, deep, to, rows }) => {
+            const Heading = deep ? 'h3' : 'h2';
+            return (
+              <section>
+                <Heading id={`topic-${topic.id}`} lang={lang}><a href={to}>{topic.name}</a></Heading>
+                {rows.length > 0 && <Rows {rows} />}
+              </section>
+            );
+          })
+        }
+      </div>
+    </div>
+  </div>
+</div>

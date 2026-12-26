@@ -1,0 +1,97 @@
+# Builds the website and puts it online after every change. The settings it needs are in docs/6-run-and-publish.md, part 5.
+name: Build and publish
+
+on:
+  # Every push to the main branch: from Obsidian (plugin "Git"), or a file uploaded on github.com
+  push:
+    branches: [main]
+  # And a button "Run workflow" on github.com, to do it by hand
+  workflow_dispatch:
+
+# Only one run at a time. A new push waits until the one before is online
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+# Without a word here, a job may only read
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write # to write down the places of new notes (kept.json), nothing else
+      pages: read
+    steps:
+      # Every action below is pinned to one exact state, so nobody can change it behind our back. The version stands beside it.
+
+      # 1. Take the files of the repository
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # 2. The programs: pnpm fetches packages, Node runs them. Their versions stand in website/package.json and website/.nvmrc
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+        with:
+          package_json_file: website/package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: website/.nvmrc
+          cache: pnpm
+          cache-dependency-path: website/pnpm-lock.yaml
+
+      # 3. The packages, exactly as written down in the lock file
+      - run: pnpm install --frozen-lockfile
+        working-directory: website
+
+      # 4. Everything in the folder with the notes is public here. If a draft or a comment has slipped in, the build stops and
+      #    says in which file and line. The site that is online stays as it is. But the text is in the repository already:
+      #    delete it there, and if it is really private, from the history too. The file "pre-commit" beside this one stops it earlier
+      - name: Look for drafts and comments
+        run: node studio/assets/src/brain-notes/private.mjs --github
+
+      # 5. The notes become the brain's data. A mistake in one note stops nothing: it appears beside the file on github.com
+      #    and in the summary of this run, with its line and what to do
+      - name: Read the notes
+        run: |
+          node studio/assets/src/brain-notes/notes.mjs \
+            --to website/public/brain/pinned --address /brain/pinned/ \
+            --kept studio/assets/src/brain-notes/kept.json \
+            --github --report notes-report.md
+          cat notes-report.md >> "$GITHUB_STEP_SUMMARY"
+
+      # 6. Build the pages. If this fails, the site that is online now stays as it is
+      - run: pnpm build
+        working-directory: website
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+          ASTRO_TELEMETRY_DISABLED: "1"
+
+      # 7. A new note has got its place in the brain. It is written down in the repository, so that it stands there next time too.
+      #    A push made by this step does not start another run. If somebody pushed in between, the next run writes it down
+      - name: Remember the places
+        run: |
+          git add studio/assets/src/brain-notes/kept.json
+          git diff --cached --quiet && exit 0
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Remember the places of the notes"
+          git push || echo "::notice::Somebody pushed in between. The next run writes the places down."
+
+      # 8. Pack the finished pages for the next job
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: website/dist
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write # to put the pages online
+      id-token: write # to prove to GitHub Pages that they come from this run
+    environment:
+      name: github-pages
+      url: ${{ steps.online.outputs.page_url }}
+    steps:
+      # 9. Put them online
+      - id: online
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

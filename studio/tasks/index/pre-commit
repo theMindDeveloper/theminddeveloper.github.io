@@ -1,0 +1,4 @@
+#!/bin/sh
+# Stops a commit when a draft or a comment lies in the public notes, before anything leaves this computer.
+# docs/6-run-and-publish.md, part 5, says how to switch it on. A file uploaded on github.com does not pass here: there only the build looks.
+exec node studio/assets/src/brain-notes/private.mjs

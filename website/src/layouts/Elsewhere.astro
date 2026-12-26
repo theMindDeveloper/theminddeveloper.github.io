@@ -1,0 +1,24 @@
+---
+/** Header or footer of the page, for use on another page: its ways to a screen ("#concept") lead back to the page. */
+import { HOME, type Language } from '@/content/site';
+
+interface Props {
+  language: Language;
+  /** Where this page stands in each language: there EN and DE lead */
+  pair: Record<Language, string>;
+}
+
+const { language, pair } = Astro.props;
+const home = HOME[language];
+const moved = (link: string) =>
+  link
+    .replace(/href="#[\w-]*"(?=[^>]* data-open-head)/, `href="${home}#brain"`)
+    .replace(/href="#"/, `href="${home}"`)
+    .replace(/href="#/, `href="${home}#`)
+    .replace(/href="[^"]*"([^>]* hreflang="(en|de)")/, (_, more, one: Language) => `href="${pair[one]}"${more}`)
+    .replace(`href="${pair[language]}">`, `href="${pair[language]}" aria-current="page">`);
+// Only links: a drawing names its shape with href="#…" as well.
+const html = (await Astro.slots.render('default')).replace(/<a\b[^>]*>/g, moved);
+---
+
+<Fragment set:html={html} />

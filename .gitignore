@@ -1,0 +1,26 @@
+# Packages, build output, caches
+node_modules/
+dist/
+.astro/
+.cache/
+test-results/
+playwright-report/
+gate-output/
+
+# Secrets and settings of one computer
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+Thumbs.db
+*.log
+
+# Notes that are not ready. They stay on this computer
+studio/assets/src/brain-notes/drafts/
+# The old form of the notes, with the drafts and the reasons why they were left out
+studio/assets/src/brain-notes/vault/
+studio/assets/src/brain-notes/vault-de/
+studio/assets/src/brain-notes/left-out.json
+studio/versions/

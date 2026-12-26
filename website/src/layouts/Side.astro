@@ -1,0 +1,29 @@
+---
+/** The stations beside a text: its headings, or the pages around it. */
+interface Props {
+  label: string;
+  rows: { to: string; name: string; lang?: string; deep?: boolean; now?: boolean }[];
+  /** On a phone headings are folded above the text, as in the 3D view; the pages around it stand below the text anyway */
+  folds?: boolean;
+}
+
+const { label, rows, folds = false } = Astro.props;
+const Box = folds ? 'details' : 'div';
+---
+
+{
+  rows.length > 1 && (
+    <nav class:list={['side', { stays: folds }]} aria-label={label}>
+      <Box>
+        {folds && <summary>{label}</summary>}
+        <ol>
+          {rows.map(({ to, name, lang, deep, now }) => (
+            <li class:list={[{ deep, now }]}>
+              <a href={to} lang={lang} aria-current={now ? 'page' : undefined}>{name}</a>
+            </li>
+          ))}
+        </ol>
+      </Box>
+    </nav>
+  )
+}

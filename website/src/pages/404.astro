@@ -1,0 +1,31 @@
+---
+/** /404.html: what the host shows at every wrong address. There is only one such page, so it carries both languages: public/small.js shows the right one before anything is seen. Without script it stands in English, with one line of German. */
+import '@/stage/stage.css';
+import '@/small/small.css';
+import '@/styles/site.css';
+import '@/styles/small.css';
+import Head from '@/layouts/Head.astro';
+import Small from '@/layouts/Small.astro';
+import Pictures from '@/layouts/Pictures.astro';
+import { HOME } from '@/content/site';
+import en from '@/small/lost.html?raw';
+import de from '@/small/lost.de.html?raw';
+import titles from '@/small/titles.json';
+
+const description = /<p class="text">([^<]*)/.exec(en)![1];
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Head title={titles.lost.en} {description} language="en" noindex lost />
+    <script is:inline src="/small.js"></script>
+    <Pictures />
+  </head>
+  <body>
+    <Small language="en" pair={HOME} main={en} />
+    <template lang="de" data-title={titles.lost.de}><Small language="de" pair={HOME} main={de} /></template>
+  </body>
+</html>

@@ -1,0 +1,10 @@
+---
+/** A sign of the brain page, drawn where it stands. */
+import body from '@/brain/body.html?raw';
+
+const { name } = Astro.props as { name: 'arrow' | 'external' | 'load' };
+const inside = new RegExp(`<symbol id="i-${name}"[^>]*>([\\s\\S]*?)</symbol>`).exec(body)?.[1];
+if (!inside) throw new Error(`The brain page has no sign "${name}" any more: see src/layouts/Icon.astro.`);
+---
+
+<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" set:html={inside} />

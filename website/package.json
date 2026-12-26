@@ -1,0 +1,55 @@
+{
+  "name": "theminddev-site",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "The personal website of theMindDev.",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "release": "RELEASE=1 astro build",
+    "preview": "astro preview",
+    "take-over": "node scripts/take-over.mjs",
+    "notes": "node ../studio/assets/src/brain-notes/notes.mjs --to public/brain/pinned --address /brain/pinned/ --kept ../studio/assets/src/brain-notes/kept.json",
+    "check": "astro check",
+    "check-pages": "node scripts/check-pages.mjs",
+    "lint": "eslint .",
+    "test": "vitest run",
+    "test:e2e": "playwright test --config playwright.e2e.config.ts",
+    "gate": "astro check && astro build && playwright test",
+    "validate": "eslint . && astro check && vitest run && astro build && node scripts/check-pages.mjs"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "3.7.4",
+    "@fontsource-variable/zalando-sans": "5.3.1",
+    "@fontsource-variable/zalando-sans-expanded": "5.3.1",
+    "astro": "7.5.2",
+    "katex": "0.19.1",
+    "sharp": "0.35.5"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.12",
+    "@axe-core/playwright": "4.14.1",
+    "@emnapi/runtime": "1.11.3",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "1.66.1",
+    "@tailwindcss/vite": "4.3.5",
+    "@types/node": "24.12.0",
+    "@typescript-eslint/parser": "8.72.1",
+    "eslint": "10.14.0",
+    "eslint-plugin-astro": "3.2.1",
+    "globals": "17.14.0",
+    "prettier": "3.9.10",
+    "prettier-plugin-astro": "1.1.2",
+    "prettier-plugin-tailwindcss": "0.8.1",
+    "tailwindcss": "4.3.5",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.72.1",
+    "vitest": "5.1.0"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@12.5.1"
+}

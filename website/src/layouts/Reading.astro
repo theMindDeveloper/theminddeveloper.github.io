@@ -1,0 +1,66 @@
+---
+/** A page of the brain that is read without it: a note or a category. Both are English only. It looks like the reading place of the 3D view (src/brain/reader.css) and stands between the header and the footer of the site. */
+import '@/journal/journal.css';
+import '@/small/small.css';
+import '@/styles/site.css';
+import '@/styles/small.css';
+import '@/brain/reader.css';
+import '@/styles/reading.css';
+import Data from './Data.astro';
+import Elsewhere from './Elsewhere.astro';
+import Head from './Head.astro';
+import Icon from './Icon.astro';
+import { reading } from '@/content/data';
+import { site } from '@/content/site';
+import data from '@/brain/data.json';
+import Footer from '@/stage/Footer.astro';
+import Header from '@/stage/Header.astro';
+import Pictures from './Pictures.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  /** Index / category / this page */
+  way: { name: string; to: string }[];
+  /** Its place in the 3D view: "heart" or "topic/ml" */
+  place: string;
+  look?: 'brief' | 'category';
+  formulas?: boolean;
+  /** Of a note: what search engines are told about it */
+  article?: { headline: string; description: string; date?: string };
+}
+
+const { title, description, noindex = false, way, place, look, formulas = false, article } = Astro.props;
+/** There is no German twin: DE leads to the same note in the German brain, with German words around it. */
+const twins = { en: Astro.url.pathname, de: `/de/#brain/${place}` };
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Head title={`${title} · ${site.name}`} {description} language="en" {noindex} />
+    {formulas && <link rel="stylesheet" href={data.formulas} />}
+    <Data data={reading(Astro.site!, way, article)} />
+    <script is:inline src="/small.js"></script>
+    <Pictures />
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <Elsewhere language="en" pair={twins}><Header /></Elsewhere>
+    <main id="content" class:list={['note-page', look]} tabindex="-1">
+      <div class="bar">
+        <a class="open" href={`/#brain/${place}`}><span>Open in the brain</span><Icon name="arrow" /></a>
+        <nav class="way" aria-label="Where this stands">
+          <ol>
+            {way.map(({ name, to }, at) => <li><a href={to} aria-current={at === way.length - 1 ? 'page' : undefined}>{name}</a></li>)}
+          </ol>
+        </nav>
+      </div>
+      <div class="page"><slot /></div>
+    </main>
+    <Elsewhere language="en" pair={twins}><Footer /></Elsewhere>
+  </body>
+</html>

@@ -1,0 +1,40 @@
+---
+/** The page of a category: its words, its pages, what it is connected with. Without words of its own search engines leave it out: the index says the same. */
+import Reading from './Reading.astro';
+import Rows from './Rows.astro';
+import Side from './Side.astro';
+import { brain } from '../../scripts/brain-pages.mjs';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const all = brain('en');
+const topic = all.topics.find((one) => one.id === id)!;
+const html = all.page(all.text(topic.file).html, (text) => text);
+const words = all.plain(html);
+const rows = all.walk.find((one) => one.topic === topic)!.rows;
+const under = all.under(topic);
+const near = all.near(topic);
+const next = all.nextTopic(topic);
+const way = [{ name: 'Index', to: '/brain/' }, ...all.line(topic).map((one) => ({ name: one.name, to: all.topicAddress(one) }))];
+const short = (text: string) => (text.length > 155 ? `${text.slice(0, 154).replace(/[\s,]+\S*$/, '')}…` : text);
+const description = short(words || `${topic.name}: ${rows.map((one) => one.name).join(', ')}`);
+---
+
+<Reading title={`Notes: ${topic.name}`} {description} {way} place={`topic/${id}`} look="category" noindex={!words} formulas={/class="[^"]*\bkatex\b/.test(html)}>
+  <Side label="Topics" rows={all.walk.map((one) => ({ to: one.to, name: one.topic.name, deep: one.deep, now: one.topic === topic }))} />
+  <div class="sheet">
+    <h1>{topic.name}</h1>
+    {words && <div class="text" set:html={html} />}
+    <div class="contents">
+      {rows.length > 0 && <section><Rows {rows} /></section>}
+      {under.length > 0 && <section><h2>Topics</h2><Rows rows={under} /></section>}
+    </div>
+    <div class="ends">
+      {near.length > 0 && <section><h2>Connected with</h2><Rows rows={near} /></section>}
+      {next && <p class="next"><a href={all.topicAddress(next)}><span class="quiet">Next</span><span class="name">{next.name}</span></a></p>}
+    </div>
+  </div>
+</Reading>

@@ -1,0 +1,37 @@
+---
+/** /largelanguagemind/ and /largelanguagemind/<entry>/, the journal, from src/journal, which scripts/take-over.mjs writes from the Markdown files of the journal. A new entry needs nothing here. */
+import '@/journal/journal.css';
+import '@/styles/site.css';
+import Data from '@/layouts/Data.astro';
+import Head from '@/layouts/Head.astro';
+import { blog, entry } from '@/content/data';
+import pages from '@/journal/pages.json';
+
+export const getStaticPaths = () => pages.map(({ slug, ...page }) => ({ params: { entry: slug || undefined }, props: { ...page, file: slug || 'index' } }));
+
+const { description, file } = Astro.props;
+const bodies = import.meta.glob<string>('../../journal/pages/*.html', { query: '?raw', import: 'default', eager: true });
+const body = (name: string) => bodies[`../../journal/pages/${name}.html`];
+/** The entries as search engines are told about them; the picture is the first one of the page itself */
+const entries = pages.flatMap(({ slug, headline, description, dates }) => (headline && dates ? [{ slug, headline, description, dates, picture: /<img\b[^>]* src="([^"]+)"/.exec(body(slug))?.[1] }] : []));
+const own = entries.find(({ slug }) => slug === file);
+const title = own ? Astro.props.title : 'Large Language Mind: a research journal by Mohammad Alhaj';
+const data = own ? entry(Astro.site!, own) : blog(Astro.site!, description, entries);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <Head {title} {description} language="en" />
+    <Data {data} />
+  </head>
+  <body>
+    <Fragment set:html={body(file)} />
+    <script>
+      import '../../scripts/old-parts.js';
+      import '../../journal/journal.js';
+    </script>
+  </body>
+</html>

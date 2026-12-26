@@ -1,0 +1,104 @@
+/* The page without script: the same words one below the other, in the order of the page. It lies over the layer "stage" (src/stage/stage.css). */
+.top { position: absolute; }
+.top .ways { display: flex; flex-wrap: wrap; gap: 0 24px; }
+.top .ways a { margin-block: 0; padding-block: 11px; }
+.line, .top .menu, [data-open-head], .words .border, .tip, .tip-line, .scan, .side, .layer, .paper { display: none; }
+.stage { position: static; height: auto; overflow: visible; }
+.stage .hero { position: relative; }
+main > section, .stage + section { height: auto; margin-top: 0; }
+main > section:empty { display: none; }
+.words {
+  position: static; clip-path: none !important; opacity: 1 !important; transform: none !important; pointer-events: auto !important;
+  display: block; box-sizing: border-box; width: auto; height: auto; max-width: 46rem; margin: 0 0 0 var(--side); padding: 4.5rem var(--side) 0 0;
+}
+.words[data-screen] > * { position: static; opacity: 1; }
+.words[data-screen] h2 { width: auto; max-width: 16em; margin-top: .6rem; font-size: clamp(1.75rem, 4vw, 2.75rem); }
+.words[data-screen] :is(.text, .sides p) { position: static; width: auto; margin-top: 1rem; font-size: 1.125rem; }
+.words[data-screen] :is(.needs, .layers, .met) { position: static; display: block; margin: 1rem 0 0; padding: 0; list-style: none; }
+.words[data-screen] :is(.needs, .layers, .met) li { all: revert; display: block; position: relative; margin-top: .4rem; padding-left: 1.35rem; }
+.words[data-screen] :is(.needs, .layers, .met) li::before { all: unset; content: ""; position: absolute; left: 0; top: .52em; width: .42em; height: .42em; background: #a8a8a8; }
+.words[data-screen] :is(.needs, .layers, .met) li::after { content: none; }
+.words[data-screen] .needs b { all: revert; }
+.words[data-screen] .ref { display: block; margin-top: 1rem; font-size: 1rem; }
+.words[data-screen] .sides { display: flex; gap: 3rem; }
+.words[data-screen] .sides p + p { text-align: left; }
+.words[data-screen] .sides :is(b, span) { display: block; }
+.words[data-screen] .window { display: block; height: auto; margin-top: 1rem; padding: 0; background: none; }
+.words[data-screen] .do { margin-left: 0; }
+.words[data-screen=contact] .do { margin-top: 1rem; }
+.words[data-screen=contact] .address { white-space: normal; overflow-wrap: anywhere; }
+.words[data-screen=contact] .do .button { font-size: 1.0625rem !important; }
+/* The window writes and copies a message with script; without it the e-mail button and the link to LinkedIn are true, that one in the words of the first screen */
+.words[data-screen=contact] :is(.text, .topics, .letter, .said, .icon, [data-copy-address]), .foot .sources { display: none; }
+.words[data-screen=contact] [data-copy] { flex: none; font-size: 0; }
+.words[data-screen=contact] [data-copy]::after { content: "Write on LinkedIn"; font-size: 1.0625rem; }
+:lang(de) .words[data-screen=contact] [data-copy]::after { content: "Auf LinkedIn schreiben"; }
+.words .ref a:not([data-open-head]) { display: block; width: fit-content; max-width: 100%; margin-left: 0; padding-block: .6rem; }
+.words .ref > * + * { margin-left: 0; } .words .mine { display: none !important; } /* the 3D brain needs script */
+.words[data-screen=projects][data-screen] h2 .icon { width: .74em; height: .74em; margin-right: .32em; vertical-align: -.03em; }
+/* Two still scans the page has anyway: the brain from behind, and from the front. Beside the words, on a narrow window below them */
+#analysis::after, #minds::after { content: ""; display: block; aspect-ratio: 1217 / 1175; margin: 2.5rem var(--side) 0; background: var(--still-analysis) center / contain no-repeat; }
+#minds::after { aspect-ratio: 1218 / 1043; background-image: var(--still-minds); }
+@media (min-width: 700px) {
+  #analysis, #minds { display: grid; grid-template-columns: minmax(0, 1fr) 36vw; align-items: center; }
+  #analysis::after, #minds::after { max-height: 80vh; margin: 4.5rem var(--side) 0 0; }
+}
+.words[data-screen=projects][data-screen] { max-width: none; margin: 0; padding: 0; }
+.words[data-screen=projects][data-screen] .all { display: block; max-width: 46rem; margin-left: var(--side); padding: 4.5rem var(--side) 0 0; }
+.words[data-screen=projects][data-screen] ul { display: block; margin-top: 1rem; }
+.words[data-screen=projects][data-screen] li a { display: block; height: auto; padding: .9rem 0; }
+.words[data-screen=projects][data-screen] li svg { display: none; }
+.words[data-screen=projects][data-screen] ul { padding: 0; list-style: none; }
+.words[data-screen=projects][data-screen] li a { text-decoration: none; }
+.words[data-screen=projects][data-screen] li b { display: block; font: 330 1.6rem/1.2 var(--wide); letter-spacing: -.045em; }
+.words[data-screen=projects][data-screen] li span { color: var(--quiet); }
+.foot { margin-top: 4.5rem; }
+/* Up to 1040 px the header stands in the flow with all its links, as high as they need, and the first screen begins below it */
+@media (max-width: 1040px) {
+  .top { position: relative; inset: auto; flex-wrap: wrap; gap: 0 20px; height: auto; padding: 8px var(--side) 0; } .top .ways { order: 1; width: 100%; } .top .lang { display: flex; position: static; margin: 0 -7px; } .top::before { inset: 0; }
+  .stage .hero { height: auto; min-height: 0; padding-top: 0; } .stage .head-picture { margin-top: 0; }
+}
+@media (max-width: 1040px) and (min-aspect-ratio: 1/1) { .stage .hero { height: 100vh; } }
+.words[data-screen] :is(.needs, .layers, .met) { font-size: 1.125rem; letter-spacing: 0; line-height: 1.45; font-weight: 400; } .words[data-screen] :is(.needs, .layers, .met) li { font-size: inherit; font-weight: inherit; } .words[data-screen] .needs li + li { margin-top: .5rem; } .words[data-screen] .needs b { font-weight: 600; }
+.border { display: none; } /* the slider needs script */
+.words[data-screen] .ref a { white-space: normal; }
+.words[data-screen] .sides { flex-wrap: wrap; gap: 1rem 3rem; }
+/* Very small windows, as a page enlarged to 400 % has them: one column, the head no wider than the words */
+@media (max-width: 480px) and (max-height: 400px), (max-width: 300px), (max-height: 260px) {
+  .stage .hero { display: block; height: auto; --w: min(86vw, 320px); } .stage .head-picture { position: relative; left: auto; top: auto; margin: 0 var(--side); } .stage .tip, .stage .tip-line { display: none; }
+  .stage .say { position: static; padding: 0 var(--side); } .stage .say .do a { white-space: normal; } .stage h1 { font-size: 8.4vw; }
+}
+@media (max-width: 480px) { .stage .say > p { font-size: 1.125rem; } }
+@media (max-width: 345px) { .words[data-screen] h2 { font-size: 1.45rem; } }
+/* Browsers from before 2023 do not know svh, in which the first screen is measured */
+@supports not (height: 1svh) {
+  :root { --side: clamp(20px, 5vw, 56px); --u: .8px; --left: 0px; --top: 0px; --rail: 0px; }
+  .stage .hero { --w: min(69.66vw, 111.4vh); height: 100vh; }
+  .stage .head-picture { top: max(4vh, calc(100vh - .951 * var(--w))); }
+  .stage h1 { font: 330 clamp(1.7rem, min(3.4vw, 6.2vh), 4.6rem)/1.08 var(--wide); }
+  @media (max-aspect-ratio: 1/1), (max-width: 480px) { .stage .hero { --w: min(118vw, 52vh); height: auto; } .stage .head-picture { top: auto; } .stage h1 { font-size: 8.4vw; } }
+}
+/* Browsers without cascade layers (plain.js sets data-bare) have none of the page's own styles: only the basics, without anything newer than they are */
+@font-face { font-family: "Zalando Sans Expanded"; src: url(/fonts/zalando-sans-expanded/files/zalando-sans-expanded-latin-wght-normal.woff2) format("woff2"); font-weight: 200 900; }
+@font-face { font-family: "Zalando Sans"; src: url(/fonts/zalando-sans/files/zalando-sans-latin-wght-normal.woff2) format("woff2"); font-weight: 200 900; }
+[data-bare] { --side: 20px; --quiet: #a8a8a8; --wide: "Zalando Sans Expanded", "Helvetica Neue", Arial, sans-serif; background: #000; color: #efefef; font: 400 18px/1.45 "Zalando Sans", "Helvetica Neue", Arial, sans-serif; }
+[data-bare] body { margin: 0; }
+[data-bare] :is(#analysis, #minds)::after { margin-inline: 20px; }
+[data-bare] a { color: inherit; }
+[data-bare] svg.icon, [data-bare] svg.sign { width: 1em; height: 1em; margin-right: .35em; fill: currentColor; vertical-align: -.12em; }
+[data-bare] dialog, [data-bare] fieldset, [data-bare] textarea, [data-bare] .tip, [data-bare] .side, [data-bare] .words .icon + .said, [data-bare] .words [data-copy-address], [data-bare] .words[data-screen=contact] .text, [data-bare] .foot .sources { display: none; }
+[data-bare] .top { position: static; display: block; height: auto; padding: 12px 20px; }
+[data-bare] .top a { display: inline-block; margin: 0 16px 0 0; padding: 11px 0; text-decoration: none; }
+[data-bare] .top .lang { margin: 0; }
+[data-bare] .stage .hero { display: block; height: auto; }
+[data-bare] .stage .head-picture { position: static; width: auto; max-width: 480px; margin: 0 20px; }
+[data-bare] .stage .head-picture img { display: block; width: 100%; height: auto; }
+[data-bare] .stage .say { position: static; max-width: 46rem; margin: 0; padding: 0 20px; }
+[data-bare] .stage h1, [data-bare] .words[data-screen] h2 { margin: 24px 0 0; font: 330 30px/1.12 var(--wide); letter-spacing: -.045em; }
+[data-bare] .stage h1 span { display: block; }
+[data-bare] .words[data-screen] { max-width: 46rem; margin: 0; padding: 72px 20px 0; }
+[data-bare] .words .step { margin: 0; color: #a8a8a8; }
+[data-bare] .button, [data-bare] .top .button { display: inline-block; margin: 0 12px 12px 0; padding: 12px 20px; border-radius: 6px; background: #efefef; color: #000; font-weight: 500; text-decoration: none; }
+[data-bare] .foot { margin-top: 72px; padding: 40px 20px; background: #191919; }
+[data-bare] .foot nav { margin-top: 20px; }
+[data-bare] .foot nav a { display: block; padding: 11px 0; text-decoration: none; }

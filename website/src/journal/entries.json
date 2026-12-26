@@ -1,0 +1,19 @@
+[
+  {
+    "slug": "the-concept-of-bias",
+    "file": "the_concept_of_bias.md",
+    "old": "the_concept_of_bias.html",
+    "title": "The Concept of Bias: A Baseline Mechanism for Efficient Intelligence",
+    "headline": "The Concept of Bias",
+    "summary": "Bias read through several sciences at once, and the shared pattern behind priors, defaults and compression.",
+    "date": "2025-12-24"
+  },
+  {
+    "slug": "neuromorphic-hardware-vs-software-simulated-neurons",
+    "file": "2025-11-29-Neuromorphic_Hardware_vs_Software-Simulated_Neurons.md",
+    "old": "2025-11-29-Neuromorphic_Hardware_vs_Software-Simulated_Neurons.html",
+    "title": "Neuromorphic Neurons vs “von Neumann Neurons”",
+    "summary": "Why do we simulate neurons in software instead of building them in hardware? From McCulloch and Pitts to Rosenblatt’s Mark I, and on to model-specific silicon.",
+    "date": "2025-11-29"
+  }
+]

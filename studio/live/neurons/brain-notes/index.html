@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><link rel="icon" href="data:,">
+<title>The brain in 3D</title>
+<style>
+@font-face{font-family:Zalando;src:url(zalando-sans-latin-wght-normal.woff2);font-weight:200 900}
+@font-face{font-family:"Zalando Sans Expanded";src:url(/fonts/zalando-sans-expanded/files/zalando-sans-expanded-latin-wght-normal.woff2) format("woff2");font-weight:200 900}
+/* The measures of the page around the frame (stage.css): the same unit and the same left edge. --words: where the words of a note begin, 552 units wide, up to the edge "Leave my mind" ends at */
+:root{--rail:0px;--u:min((100vw - var(--rail))/1440,100svh/900);--side:calc((100vw - var(--rail) - 1440*var(--u))/2 + 40*var(--u));--words:calc(100vw - var(--side) - 552*var(--u));--bar:76px;--row:27px;--wide:196px;--ink:#efefef;--quiet:#a8a8a8;--line:#4a4a4a;--raised:#2c2c2c;--curve:cubic-bezier(.65,0,.35,1)}
+@media(min-width:1100px) and (min-height:600px) and (min-aspect-ratio:1/1){:root{--rail:106px}}
+@media(max-aspect-ratio:1/1),(max-width:480px){:root{--side:clamp(20px,5vw,56px);--bar:60px}}
+@media(min-aspect-ratio:1/1) and (min-width:481px) and (max-height:480px){:root{--side:max(24px,(100vw - 232svh)/2);--bar:52px;--row:25px;--words:56vw}}
+@media(pointer:coarse){:root{--row:44px}}
+*{box-sizing:border-box}[hidden]{display:none!important}html{-webkit-text-size-adjust:100%;text-size-adjust:100%}html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:#000;color:var(--ink);font:400 16px/1.5 Zalando,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}#words{touch-action:none;cursor:grab}#words:active{cursor:grabbing}
+button,input{font:inherit;color:inherit;background:none;border:0;padding:0;border-radius:0}button{cursor:pointer;text-align:left}:focus-visible{outline:2px solid var(--ink);outline-offset:4px}h2:focus{outline:0}.icon{flex:none;width:20px;height:20px;fill:currentColor}
+.sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+/* the names of the topics, at their cells */
+#topics{position:fixed;inset:0;overflow:hidden;pointer-events:none}#topics button{position:absolute;left:0;top:0;min-height:36px;padding:0 8px;white-space:nowrap;font-weight:500;font-size:15px;pointer-events:auto;touch-action:none;visibility:hidden}
+
+/* The line of the topics: the same plain line the page has at its right side. No box, nothing lies behind it */
+#panel{position:fixed;z-index:3;inset:0;pointer-events:none}#panel :is(#browse,#note){pointer-events:auto}
+#browse{position:absolute;left:var(--side);top:max(var(--bar) + 40px,50svh - 6.5*var(--row) - 8px);width:var(--wide);max-height:calc(100svh - max(var(--bar) + 40px,50svh - 6.5*var(--row) - 8px) - 24px);display:flex;flex-direction:column}
+#whole{position:absolute;left:0;bottom:100%;display:flex;align-items:center;gap:7px;min-height:44px;font-weight:500;white-space:nowrap;pointer-events:auto}#whole .icon{width:16px;height:16px;margin-left:-3px;transform:scaleX(-1)}
+#find{flex:none;display:flex;align-items:center;gap:7px;box-sizing:content-box;height:44px;margin:0 0 6.5px;border-bottom:1.5px solid transparent;transition:border-color .15s}#find .icon{width:16px;height:16px;margin-left:-3px;pointer-events:none}#find:is(:focus-within,.filled){border-color:var(--ink)}
+#q{flex:1;min-width:0;height:100%;outline:0;appearance:none;font-size:16px;font-weight:500;cursor:pointer}#q:focus{cursor:text}#q::placeholder{color:inherit;opacity:1}#q:focus::placeholder{color:var(--quiet)}#q::-webkit-search-cancel-button{display:none}#stop{display:none}
+.rows{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:none;margin:0 -6px;padding:0 6px}.rows::-webkit-scrollbar{display:none}.rows ul{margin:0;padding:0;list-style:none}
+#all button{position:relative;display:block;width:100%;min-height:var(--row);padding:calc((var(--row) - 21px)/2) 0 calc((var(--row) - 21px)/2) 20px;font-weight:450;line-height:21px;outline-offset:-1px;overflow-wrap:break-word;transition:color .15s}
+#all .topic{position:relative}#all .topic:not(.last)::after{content:"";position:absolute;left:3px;top:calc(var(--row)/2 + 6px);bottom:calc(5px - var(--row)/2);width:1px;background:var(--line)} /* from one station to the next */
+#all .cell{position:absolute;z-index:1;left:0;top:calc((var(--row) - 7px)/2);width:7px;height:7px;border:1px solid currentColor;background:#000}#all :is(.lit,.open>button)>.cell{background:currentColor}
+#all .open>button{font-weight:600}#all:not(.points) .open>button .name,#all .open>button.lit .name{text-decoration:underline 1px #8a8a8a;text-underline-offset:.25em}#all li li .cell{left:1px;top:calc((var(--row) - 5px)/2);width:5px;height:5px;background:currentColor}
+#all:is(.points,.chosen) button{color:#d4d4d4}#all :is(.open button,button.lit){color:var(--ink)}#all.points .open button:not(.lit){color:#dcdcdc}
+#all mark{background:none;color:inherit;text-decoration:underline 1px;text-underline-offset:.25em}.none{margin:0;padding:3px 0;overflow-wrap:anywhere}
+#all .under{margin-left:14px}#all .line{display:block;margin:1px 0 6px;color:#c4c4c4;font-size:14px;font-weight:400;line-height:19px}#all .line mark{color:#fff}
+@media(min-aspect-ratio:1/1) and (min-width:481px){#browse:has(.filled){width:min(400px,40vw)}}
+#small{position:fixed;right:var(--side);bottom:max(24px,env(safe-area-inset-bottom));margin:0;color:var(--quiet);font-size:14px;line-height:20px;pointer-events:none}#small.gone{visibility:hidden}
+/* the whole brain as a file */
+.take a,a.take{display:flex;align-items:baseline;gap:10px;color:var(--ink);font-weight:500;text-decoration:none}.take .icon{width:16px;height:16px;translate:0 2px}.take span{display:block}.take .more{color:var(--quiet);font-weight:400;font-size:14px;line-height:20px}#take{position:fixed;z-index:3;left:var(--side);bottom:max(20px,env(safe-area-inset-bottom))}#small.gone~#take,:is(.coming,.reading,.finding,.failed,.leaving) #take{visibility:hidden}@media(hover:hover){.take a:hover,a.take:hover{color:#fff;text-decoration:underline 1px;text-underline-offset:.25em}}.touch{display:none}
+
+@media(hover:hover){#topics button:hover,#whole:hover{color:#fff}#again:hover{background:#fff;color:#000}}
+
+/* Inside a topic light tissue can lie behind the list: there the picture itself gets quieter towards the left edge */
+@media(min-aspect-ratio:1/1) and (min-width:481px){#panel:has(#all.chosen,.filled)::before{content:"";position:fixed;z-index:-1;inset:0 auto 0 0;width:calc(var(--side) + 420px);background:linear-gradient(90deg,#0009 45%,#0000);pointer-events:none}}
+/* Phone: the brain above; below it the search, all topics side by side in columns (--cols), and the file. --list: how high the topics may be (main.js, size); if they do not fit, they alone scroll. Inside the brain (.inn) the list makes room: one row to swipe */
+@media(max-aspect-ratio:1/1),(max-width:480px){:root{--pad:max(12px,env(safe-area-inset-bottom))}#topics button{font-size:var(--name,13px);min-height:45px;padding:0 5px}.inn #topics button{font-size:15px}#topics.two button{white-space:pre;line-height:15px}
+#browse{left:0;right:0;top:auto;bottom:calc(var(--pad) + 44px);width:auto;max-height:none;padding:0 var(--side)}#find{margin:0}#browse .rows{flex:none;height:var(--list,264px);margin:0;padding:0}
+body:not(.inn,.finding,.failed) #all{display:grid;grid-template-columns:repeat(var(--cols,2),auto);justify-content:space-between;column-gap:16px;--row:var(--shelf,44px)}#all button{min-height:44px}#all .topic::after{display:none}
+@media(max-width:385px){body:not(.inn,.finding,.failed) #all{font-size:15px;column-gap:8px}}
+#take{left:var(--side);bottom:var(--pad);align-items:center;min-height:44px}#take .more{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}#take .icon{translate:none}#whole{left:var(--side)}
+#small{right:var(--side);bottom:calc(var(--pad) + 44px + var(--list,264px));z-index:4;display:flex;align-items:center;justify-content:flex-end;max-width:54vw;height:44px;text-align:right}:is(.turned,.finding) #small{visibility:hidden}
+.inn:not(.finding,.failed) #browse{bottom:var(--pad);padding:0;flex-direction:row;align-items:center}
+.inn:not(.finding,.failed) #find{width:44px;margin:0 0 0 calc(var(--side) - 12px)}.inn:not(.finding,.failed) #find .icon{width:20px;height:20px;margin:0 -32px 0 12px}.inn:not(.finding,.failed) #q{opacity:0;width:44px;flex:none}
+.inn:not(.finding,.failed) #browse .rows{flex:1;height:auto;overflow:auto hidden;padding:0 var(--side) 0 8px}.inn:not(.finding,.failed) :is(#all,.topic,#all ul:not([hidden])){display:flex}
+.inn:not(.finding,.failed) #all button{width:auto;padding:0 10px 0 20px;line-height:44px;white-space:nowrap}.inn:not(.finding,.failed) #all .cell{left:7px;top:19px}
+.inn:not(.finding,.failed) #all.chosen .topic:not(.open){display:none}
+:is(.finding,.failed) #browse{top:0;bottom:0;padding:var(--bar) var(--side) 0;flex-direction:column;align-items:stretch;background:#000}:is(.finding,.failed) #browse .rows{flex:1;height:auto;--row:44px}.finding #stop{display:grid;place-items:center;flex:none;width:44px;height:44px;margin-right:-12px}
+#fail{right:auto;left:var(--side);top:auto;bottom:24px}.failed #browse{bottom:130px}}
+@media(min-aspect-ratio:1/1) and (min-width:481px) and (max-height:480px){#small{display:none}}
+@media(pointer:coarse){.mouse{display:none}.touch{display:inline}#topics button{min-height:45px}}
+/* instead of the brain: the list and the texts stay */
+#fail{position:fixed;right:var(--side);top:40svh;display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:20em}#fail p{margin:0}#again{min-height:44px;padding:0 18px;border-radius:6px;background:var(--raised);font-weight:500}.failed.reading #fail,.failed :is(#words,#topics,#small,#whole){display:none}
+.coming #words,.coming #words:active{cursor:default}.coming :is(#topics,#topics button,#small,#panel,#panel *){pointer-events:none!important}.coming #whole{visibility:hidden}.coming #small.gone{visibility:visible}.leaving :is(#small,#small.gone){visibility:hidden}
+@media(forced-colors:active){#all .cell{forced-color-adjust:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style><link rel="stylesheet" href="reader.css"></head><body class="coming">
+<svg hidden><symbol id="i-arrow" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M16,11 16,6 22,12 16,18 16,13 2,13 2,11Z"/></symbol><symbol id="i-external" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M17.043 5.543 L13.5 2 L22 2 L22 10.5 L18.457 6.957 L10.207 15.207 L8.793 13.793 Z M2 22 L2 4 L11 4 L11 6 L4 6 L4 20 L18 20 L18 13 L20 13 L20 22 Z"/></symbol><symbol id="i-load" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M11 3H13V13H18L12 19L6 13H11ZM4 20H20V22H4Z"/></symbol><symbol id="i-close" viewBox="0 0 24 24"><path d="M3.293,4.707 4.707,3.293 12,10.586 19.293,3.293 20.707,4.707 13.414,12 20.707,19.293 19.293,20.707 12,13.414 4.707,20.707 3.293,19.293 10.586,12Z"/></symbol><symbol id="i-search" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M10 2a8 8 0 1 0 4.9 14.32L20.59 22 22 20.59l-5.68-5.69A8 8 0 0 0 10 2Zm0 2.6a5.4 5.4 0 1 1 0 10.8 5.4 5.4 0 0 1 0-10.8Z"/></symbol></svg>
+<canvas id="brain" aria-hidden="true"></canvas><canvas id="words" role="img" aria-label="A real human brain, made of its scan slices, with notes as boxes on it."></canvas>
+<div id="topics" aria-hidden="true"></div>
+<main id="panel"><div id="browse"><button id="whole" type="button" hidden><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span data-t>Whole brain</span></button><form id="find" role="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><label class="sr" for="q" data-t>Search notes and topics</label><input id="q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" placeholder="Search" data-t="placeholder"><button id="stop" type="button" aria-label="Close" data-t="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button></form><p id="said" class="sr" role="status"></p><nav class="rows" aria-label="Topics and notes" data-t="aria-label"><ul id="all"></ul></nav></div>
+<article id="note" aria-labelledby="note-title" hidden>
+<header class="bar"><button id="back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg><span data-t>Back to the brain</span></button><nav class="way" aria-label="Where this stands" data-t="aria-label"><ol></ol></nav></header>
+<div class="page"><nav class="side"></nav><div class="sheet"><h1 id="note-title" tabindex="-1"></h1><p class="stand" hidden></p><div class="text"></div><p class="take" hidden><a><svg class="icon" aria-hidden="true"><use href="#i-load"/></svg><span><span data-t>Download my brain</span><span class="more"></span></span></a></p><div class="contents"></div><p class="trouble" role="alert" hidden><span data-t>The text could not be loaded.</span> <button type="button" data-t>Try again</button></p>
+<div class="all-of-it"><p class="source" hidden><a target="_blank" rel="noopener"><span><span class="what"></span><span class="host"></span></span><svg class="icon" aria-hidden="true"><use href="#i-external"/></svg><span class="sr" data-t>(opens in a new tab)</span></a></p><div class="ends"><section class="joined"><h2 data-t>Connected with</h2><ul class="rows"></ul></section><section class="mentioned"><h2 data-t>Mentioned in</h2><ul class="rows"></ul></section><p class="next"></p></div></div></div></div></article></main>
+<dialog id="picture" tabindex="-1" aria-label="Picture" data-t="aria-label"><div class="stage"><img alt=""></div><p></p><button class="shut" type="button" aria-label="Close" data-t="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button><button class="turn before" type="button" aria-label="Previous picture" data-t="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button><button class="turn after" type="button" aria-label="Next picture" data-t="aria-label"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></button></dialog>
+<p id="where" class="sr" aria-live="polite"></p>
+<p id="small"><span><span id="test" style="display:inline" hidden>Test notes, not real ones. </span><span class="mouse" data-t>Drag to turn, scroll or pinch to go in.</span><span class="touch" data-t>Drag to turn, pinch to go in.</span></span></p>
+<a id="take" class="take" hidden><svg class="icon" aria-hidden="true"><use href="#i-load"/></svg><span><span data-t>Download my brain</span><span class="more"></span></span></a>
+<div id="fail" role="alert" hidden><p id="says"></p><button id="again" type="button" data-t>Load it again</button></div>
+<!-- In a frame it sleeps on its first picture until window.startIn(); window.holdIn() puts it back. See coming-in.js -->
+<script>if (window.top !== window) document.body.classList.add("framed")</script>
+<script type="module">import { words } from "/stage/german.js"; import { speak } from "./words.js"; if (words) speak(words)</script><!-- inside a German page the brain speaks German too; must stand before main.js -->
+<script type="module" src="main.js"></script>
+</body></html>

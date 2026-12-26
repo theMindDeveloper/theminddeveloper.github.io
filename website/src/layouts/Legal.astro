@@ -1,0 +1,38 @@
+---
+/** Imprint and privacy, in one language. Its words stand in the studio (live/main-page/small-pages/legal.html). A gap in them stops the release: scripts/release.mjs. */
+import '@/journal/journal.css';
+import '@/small/small.css';
+import '@/styles/site.css';
+import '@/styles/small.css';
+import Head from './Head.astro';
+import Small from './Small.astro';
+import Pictures from './Pictures.astro';
+import { LEGAL, type Language } from '@/content/site';
+import en from '@/small/legal.html?raw';
+import de from '@/small/legal.de.html?raw';
+import titles from '@/small/titles.json';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+const main = language === 'de' ? de : en;
+/** Its three headings say what is on it */
+const description = [...main.matchAll(/<h2[^>]*>([^<]*)/g)].map(([, text]) => text).join(', ') + '.';
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* Not for the lists of a search engine: it holds a postal address. Its links may be followed */}
+    <Head title={titles.legal[language]} {description} {language} pair={LEGAL} noindex />
+    <script is:inline src="/small.js"></script>
+    <Pictures />
+  </head>
+  <body>
+    <Small {language} pair={LEGAL} {main} />
+  </body>
+</html>

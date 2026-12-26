@@ -1,0 +1,11 @@
+---
+/** Data for search engines. It is not run, so the script protection lets it stand. */
+interface Props {
+  data: object;
+}
+
+const { data } = Astro.props;
+const text = JSON.stringify(data).replaceAll('<', '\\u003c');
+---
+
+<script is:inline type="application/ld+json" set:html={text} />

@@ -1,0 +1,30 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+*.tsbuildinfo
+
+# Made from the notes: npx pnpm@12.5.1 notes
+public/brain/pinned/
+
+# Checks
+gate-output/
+playwright-report/
+test-results/
+coverage/
+
+# Secrets and local settings
+.env
+.env.local
+.env.*.local
+
+
+# Editors and systems
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+package-lock.json

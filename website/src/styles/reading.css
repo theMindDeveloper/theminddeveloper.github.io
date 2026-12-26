@@ -1,0 +1,61 @@
+/* The pages of the brain that are read without it. Their look is the reading place of the 3D view, src/brain/reader.css; here stands what differs because a page scrolls by itself and has a header and a footer. */
+@layer stage, clean;
+/* Some names mean something else in the style of the header and footer */
+@layer clean {
+  .note-page, .note-page :not(svg, svg *, img, picture, video), .note-page ::before, .note-page ::after { all: revert; }
+}
+/* #here is nowhere: it gives these rules the weight of the ones they change, which reader.css writes for #note */
+:is(#here, .note-page) { --ink: #efefef; --quiet: #a8a8a8; --line: #4a4a4a; position: static; overflow: visible; touch-action: auto; color: var(--ink); font: 400 16px/1.5 "Zalando Sans", "Zalando Sans at first", "Helvetica Neue", Arial, sans-serif; }
+:is(#here, .note-page), :is(#here, .note-page) * { box-sizing: border-box; }
+:is(#here, .note-page):focus { outline: 0; }
+/* The index of the brain: its page has another heading of the first rank, so this one only looks like it */
+:is(#here, .note-page) .title { max-width: 14em; margin: 0 0 calc(36 * var(--u)); font: 330 max(34px, calc(68 * var(--u))) / 1.05 'Zalando Sans Expanded', 'Zalando Sans', sans-serif; letter-spacing: -0.05em; text-wrap: balance; }
+:is(#here, .note-page) .icon { flex: none; width: 20px; height: 20px; margin: 0; fill: currentColor; }
+main:is(#here, .note-page) { padding-top: 76px; }
+:is(#here, .note-page) .page { min-height: calc(100svh - 152px); }
+:is(#here, .note-page) [id] { scroll-margin-top: 108px; }
+
+:is(#here, .note-page) .bar { position: static; padding-right: var(--side); }
+:is(#here, .note-page) .open { flex: none; display: flex; align-items: center; gap: 10px; width: var(--gap); min-height: 44px; padding-right: 28px; color: var(--ink); font-weight: 500; text-decoration: none; }
+:is(#here, .note-page) .open .icon { width: 18px; height: 18px; }
+
+/* The line of the stations. A long one folds on a phone, without script */
+:is(#here, .note-page) .side { top: 96px; max-height: calc(100svh - 120px); }
+:is(#here, .note-page) .side summary { display: flex; align-items: center; gap: 12px; min-height: 48px; font-size: 16px; font-weight: 500; cursor: pointer; list-style: none; }
+:is(#here, .note-page) .side summary::-webkit-details-marker { display: none; }
+:is(#here, .note-page) .side summary::after { content: ""; flex: none; width: 9px; height: 9px; margin-left: auto; border: 1.5px solid currentColor; }
+:is(#here, .note-page) .side [open] > summary::after { background: currentColor; }
+:is(#here, .note-page) .side .now a { font-weight: 600; }
+
+:is(#here, .note-page) .take { display: block; margin: 28px 0 0; font-size: 17px; line-height: 25px; }
+:is(#here, .note-page) .take a { display: flex; align-items: baseline; gap: 10px; width: fit-content; color: var(--ink); font-weight: 500; text-decoration: none; }
+:is(#here, .note-page) .take .icon { width: 16px; height: 16px; translate: 0 2px; }
+:is(#here, .note-page) .take span { display: block; }
+:is(#here, .note-page) .take .more { color: var(--quiet); font-size: 14px; font-weight: 400; line-height: 20px; }
+:is(#here, .note-page) .unseen { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+:is(#here, .note-page).category .contents section:first-child { margin-top: 0; }
+@media (hover: hover) {
+  :is(#here, .note-page) .open:hover { color: #fff; }
+  :is(#here, .note-page) .take a:hover { color: #fff; text-decoration: underline 1px; text-underline-offset: .25em; }
+}
+
+@media (max-aspect-ratio: 1/1), (max-width: 900px) {
+  main:is(#here, .note-page) { padding-top: 60px; }
+  :is(#here, .note-page) .bar { display: flex; flex-direction: column; align-items: flex-start; height: auto; padding: 8px var(--side) 0; }
+  :is(#here, .note-page) .open { width: auto; }
+  :is(#here, .note-page) .way { padding: 0; }
+  :is(#here, .note-page) .way ol { flex-wrap: wrap; }
+  :is(#here, .note-page) .page { padding-top: 16px; }
+  :is(#here, .note-page) :is(h1, .title) { font-size: min(38px, 9vw); hyphens: auto; }
+  :is(#here, .note-page) .title { margin-bottom: 20px; }
+  .note-page.index .contents { margin-top: 56px; }
+  :is(#here, .note-page) .side.stays { display: block; max-height: none; margin-bottom: 28px; padding: 0; border-block: 1px solid var(--line); }
+  :is(#here, .note-page) .side.stays ol { display: block; padding-bottom: 10px; }
+}
+/* Beside the text there is room for all of them, always. An older browser keeps the fold */
+@supports selector(::details-content) {
+  @media (min-width: 901px) and (min-aspect-ratio: 1/1) {
+    :is(#here, .note-page) .side summary { display: none; }
+    :is(#here, .note-page) .side details::details-content { display: block; height: auto; content-visibility: visible; }
+  }
+}

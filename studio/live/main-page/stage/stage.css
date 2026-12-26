@@ -1,0 +1,180 @@
+/* The one stage. Words and picture stand still; sections only give the page its length. Units as in stills/: 1440 x 900, --u is one of them */
+:root { --rail: 0px; --u: min((100vw - var(--rail)) / 1440, 100svh / 900); --left: calc((100vw - var(--rail) - 1440 * var(--u)) / 2); --top: calc((100svh - 900 * var(--u)) / 2); --side: calc(var(--left) + 40 * var(--u)); --panel: #191919; --raised: #2c2c2c; --quiet: #a8a8a8; scrollbar-width: none; }
+@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { :root { --rail: 106px; } .stage .hero { --w: min(.652 * (100vw - var(--rail)), 111.4svh); --x: max(0px, (100vw - var(--rail) - 1.436 * var(--w)) / 2); } .stage .say { right: calc(var(--side) + var(--rail)); } } /* the column of the time line; the field of the page is centred in what is left of it. stage.js reads it too */
+::-webkit-scrollbar { display: none; }
+main > section { height: 100svh; }
+/* The stage sticks while the sections pass. After the last one it moves up like any part of a page, and the footer follows */
+.stage { position: sticky; z-index: 1; top: 0; height: 100svh; overflow: hidden; overflow: clip; background: #000; } .stage + section { margin-top: -100svh; }
+.stage .hero { min-height: 0; }
+.head-opens .stage { overflow: visible; }
+.top { position: fixed; }
+.scan { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; visibility: hidden; }
+/* Every screen's own element, over the brain and under the words. It never catches the mouse, except where the screen asks for it */
+.layer { position: absolute; inset: 0; z-index: 2; visibility: hidden; pointer-events: none; }
+.paper { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* The slice as a plain picture: only for browsers without a graphics card */
+.side { position: absolute; left: calc(var(--left) + (400 - 915 * .442) * var(--u)); top: calc(50svh + (14 - 632 * .442) * var(--u)); width: calc(1760 * .442 * var(--u)); height: auto; opacity: 0; pointer-events: none; visibility: hidden; }
+/* The hint stands above the drawing, so that it can fade like the words */
+.tip { width: min-content; } @media (max-aspect-ratio: 1/1), (max-width: 480px) { .tip .mouse { display: none; } .tip .finger { display: inline; } } /* beside the head there is room for "Tap the", not for "Click the" */ .scan { z-index: 1; } .tip, .tip-line { z-index: 2; } .say { z-index: 2; }
+.moving .tip, .moving .tip-line, .moving .say { transition: none; }
+
+/* The signs: inline, in the colour of the words beside them */
+.icon { width: 1em; height: 1em; fill: currentColor; }
+/* The header: the logo, the ways, one button. The current part is bright and carries a cell */
+.top { gap: 32px; font-size: max(15px, calc(16 * var(--u))); } .ways { display: flex; gap: 32px; } .ways a { position: relative; color: var(--quiet); } .top .ways a:hover, .ways a[aria-current] { color: #fff; text-decoration: none; } .ways a[aria-current]::after { content: ""; position: absolute; left: 0; bottom: 4px; width: 6px; height: 6px; background: currentColor; }
+.top .button { padding: 0 18px; font-size: inherit; line-height: 40px; } .top .button:hover { text-decoration: none; }
+.menu { display: none; place-items: center; width: 44px; height: 44px; margin: 0 -10px 0 0; padding: 0; border: 0; background: none; color: inherit; cursor: pointer; } .menu .icon { width: 24px; height: 24px; }
+/* EN DE: the present language is bright and carries a cell, like the present part of the page */
+.lang { display: flex; margin: 0; } .lang a { position: relative; padding: 13px 7px; color: var(--quiet); font-weight: 500; line-height: 18px; text-decoration: none; } .lang a:is(:hover, [aria-current]) { color: #fff; text-decoration: none; } .lang [aria-current]::after { content: ""; position: absolute; left: 7px; bottom: 5px; width: 6px; height: 6px; background: currentColor; }
+[data-room] { white-space: nowrap; text-align: center; } [data-room]::after { content: attr(data-room); display: block; height: 0; overflow: hidden; white-space: pre; visibility: hidden; } /* a button beside EN DE is as wide as its longer word in both languages, one word per line: so the switch keeps its place under the pointer */
+.top .lang { margin: 0 -7px; } .ways-all .lang { margin: 0 -14px 20px; font-size: 17px; } .ways-all .lang a { padding: 13px 14px; } .ways-all .lang [aria-current]::after { left: 14px; }
+@media (max-width: 560px) { .top .lang { display: none; } } /* a phone has it in the menu */
+.head .lang { position: absolute; z-index: 1; right: calc(var(--side) + var(--close, 150px) + 12px); top: 16px; border-radius: 6px; background: #000; opacity: 0; transition: opacity .15s; } .head[open]:not(.back, .leaving) .lang { opacity: 1; transition: opacity .35s .3s; }
+@media (max-aspect-ratio: 1/1), (max-width: 480px) { .head .lang { top: max(8px, env(safe-area-inset-top)); right: calc(var(--side) + var(--close, 150px)); background: none; } } @media (max-width: 480px) { .head .lang [aria-current] { display: none; } .head .lang a { box-sizing: border-box; min-width: 44px; text-align: center; color: #efefef; } } /* on a phone only the other language: the way back to all notes stands beside it */ @media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { .head .lang { top: 4px; } }
+.ways-all { box-sizing: border-box; width: 100%; max-width: none; height: 100%; max-height: none; margin: 0; padding: 0 var(--side) 32px; border: 0; background: #000; color: #efefef; overflow: auto; } .ways-all[open] { display: flex; flex-direction: column; } .ways-all:focus { outline: 0; } .ways-all::backdrop { background: #000; }
+.ways-all .bar { display: flex; flex: none; align-items: center; height: 60px; } .bar .name { margin-right: auto; font: 430 21px/1 var(--wide); letter-spacing: -.035em; text-decoration: none; } .bar .mark { margin-right: 11px; vertical-align: -7px; } .ways-all .menu { display: grid; }
+.ways-all nav { margin: auto 0; } .ways-all nav a { display: flex; align-items: center; gap: 16px; min-height: 64px; color: var(--quiet); font: 330 26px/1.1 var(--wide); letter-spacing: -.045em; text-decoration: none; } .ways-all nav a:is(:hover, [aria-current]) { color: #fff; } .ways-all p .button { display: block; text-align: center; }
+/* The header is one black bar with a sharp lower edge, always there, on a layer of its own: nothing in it is switched or drawn again while the stage moves. No elastic pull at the ends of the page, it would drag the header along */
+html { overscroll-behavior-y: none; } .top { transform: translateZ(0); backface-visibility: hidden; } .top::before { content: ""; position: absolute; z-index: -1; inset: 0 calc(var(--side) * -1); background: #000; pointer-events: none; }
+/* The head never starts above the lower edge of the header: the skull begins 3.1 % below the top of its picture */
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (min-height: 481px) { .stage .head-picture { top: max(84px - .031 * var(--w), 100svh - .951 * var(--w)); } } @media (max-aspect-ratio: 1/1), (max-width: 480px) { .stage .head-picture { margin-top: 56px; } }
+/* The second button of the first screen: a filled, raised field */
+.do .second { border: 0; background: var(--raised); } .do .second:hover { background: #3a3a3a; }
+/* The footer: a normal one, below the page */
+.foot { position: relative; z-index: 1; display: grid; grid-template-columns: calc(808 * var(--u)) 1fr 1fr; padding: 56px var(--side) 64px; background: var(--panel); font-size: max(15px, 16 * var(--u)); line-height: 1.5; }
+.foot .name { display: inline-block; padding: 2px 0; font: 430 max(19px, 21 * var(--u))/1 var(--wide); letter-spacing: -.035em; text-decoration: none; white-space: nowrap; } .foot .mark { margin-right: 11px; vertical-align: -7px; } .foot .who p { margin: 18px 0 0; color: var(--quiet); }
+.foot :is(nav a, .sources) { display: block; width: fit-content; margin: 0; padding: 4px 0; border: 0; background: none; color: #efefef; font: inherit; font-weight: 500; text-align: left; text-decoration: none; white-space: nowrap; cursor: pointer; } .foot .sources { color: var(--quiet); font-weight: 400; } .foot :is(nav a, .sources):hover { color: #fff; text-decoration: underline 1px; text-underline-offset: .3em; }
+/* The line at the right edge: a thin line with one station per screen, the squares of the brain. Passed: filled. Here: the icon of the screen, white. To come: an empty square. Pointing at a station shows its icon. Nothing opens and nothing lies over the page: on wide windows the line has a column of its own (--rail) with the names beside it, on smaller ones only the stations stand in the margin */
+.line { position: absolute; z-index: 4; right: 2px; top: calc(50% + 24px); translate: 0 -50%; font-size: 12.5px; line-height: 34px; font-weight: 450; } .line ol { margin: 0; padding: 0; list-style: none; }
+.line a { position: relative; display: flex; align-items: center; gap: 10px; box-sizing: border-box; width: 24px; height: 34px; padding-left: 5px; color: #8a8a8a; text-decoration: none; } .line .icon { flex: none; width: 13px; height: 13px; opacity: 0; }
+.line a::before { content: ""; position: absolute; left: 8px; top: 13.5px; box-sizing: border-box; width: 7px; height: 7px; border: 1px solid currentColor; } .line a::after { content: ""; position: absolute; left: 11px; top: 27px; width: 1px; height: 14px; background: #3c3c3c; } .line > ol > li:last-child a::after { display: none; }
+.line .past a { color: #b8b8b8; } .line .past a::before { background: currentColor; } .line .past a::after { background: #b8b8b8; } .line .now a { color: #fff; font-weight: 600; } .line a:hover { color: #fff; } .line :is(.now a, a:hover) .icon { opacity: 1; } .line :is(.now a, a:hover)::before { visibility: hidden; }
+.line span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.line > ol::before { content: ""; position: absolute; z-index: -1; right: -2px; top: calc(50% - 24px); translate: 0 -50%; width: min(var(--side), 64px); height: 100svh; background: linear-gradient(to left, #000 85%, #0000); pointer-events: none; } /* a picture that runs out of the window ends before the line */
+@media (min-width: 1100px) and (min-height: 600px) and (min-aspect-ratio: 1/1) {
+  .line { --gap: clamp(6px, var(--side) - 24px, 14px); right: var(--gap); width: 126px; } .line a { gap: 8px; } .line > ol::before { right: calc(-1 * var(--gap)); width: min(134px + var(--gap), var(--rail) + var(--side) - 1px); background: linear-gradient(to left, #000 97%, #0000); } .line a { width: auto; } .line span { position: static; width: auto; height: auto; overflow: visible; clip-path: none; }
+}
+.head-opens .line { visibility: hidden; }
+@media (max-width: 345px) { .top.top { gap: 8px; } .top.top .name { font-size: 15.5px; } .top.top .mark { width: 22px; height: 22px; } .top.top .button { padding: 0 9px; font-size: 14px; } } @media (max-width: 379px) { .top .name { font-size: 18px; } .top .mark { width: 24px; height: 24px; margin-right: 8px; } } .top .name { white-space: nowrap; }
+.ways a { white-space: nowrap; } @media (max-width: 1179px) { .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } }
+/* Whoever asks for calm: nothing fades by itself, the stage alone changes the pictures */
+@media (prefers-reduced-motion: reduce) { .rest, .tip, .tip-line, .say, .top, .head-opens:not(.words-back) :is(.say, .top) { transition: none; } }
+/* Fingers: every link is at least 44 px high to the touch. What is added is unseen and takes no room, so nothing moves */
+@media (pointer: coarse) {
+  .top .button { border: 4px solid #0000; margin: -4px; border-radius: 10px; background-clip: padding-box; } .top .name, .ways a { padding-block: 14px; margin-block: -14px; } .top .name { padding-block: 16px; margin-block: -16px; }
+  .words .ref a { padding-block: 13px !important; margin-block: -9px; }
+  .foot .name { padding: 13px 0; margin: -11px 0; } .foot :is(nav a, .sources) { padding: 11px 0; margin: 0; }
+  .stage .do :is(.button, .second) { box-sizing: border-box; min-height: 44px; }
+}
+@media (pointer: coarse) { :is(.top, .head) .lang a { box-sizing: border-box; min-width: 44px; padding-inline: 12px; } :is(.top, .head) .lang [aria-current]::after { left: 12px; } .top .lang { margin: 0 -12px; } .ways-all .bar .name { padding-block: 8px; } }
+@media (pointer: coarse) { .foot :is(nav a, .sources), .button, .stage .words[data-screen=contact][data-screen][data-screen] .do :is(.button, .second) { box-sizing: border-box; min-height: 44px; } }
+@media (pointer: coarse) and (min-aspect-ratio: 1/1) and (max-height: 480px) { .top .button { border-width: 5px; margin: -5px; border-radius: 11px; } .top.top .name { padding-block: 17px; margin-block: -17px; } }
+
+/* The headline: always three lines; a sign stands as high as a capital letter */
+h1 { font-size: calc(53 * var(--u)); }
+h1 span { display: block; white-space: nowrap; } h1 .icon { width: .889em; height: .889em; margin: 0 .15em 0 -.03em; vertical-align: -.074em; } h1 span .icon:first-child { margin-left: -.074em; } h1 span:first-child .icon { margin-left: -.03em; }
+.words .step .icon, .words .all h2 .icon { width: max(20px, 22 * var(--u)); height: max(20px, 22 * var(--u)); margin-right: calc(10 * var(--u)); vertical-align: -.28em; }
+.words .ref .icon { width: 16px; height: 16px; margin-left: 6px; vertical-align: -2px; }
+
+.words { z-index: 3; --up: 0; }
+.words { position: absolute; left: calc(var(--left) + 848 * var(--u)); top: calc(50svh - (330 + var(--up)) * var(--u)); width: calc(552 * var(--u)); opacity: 0; pointer-events: none; }
+.words .step { margin: 0; color: #a8a8a8; font-size: max(15px, 17 * var(--u)); line-height: 1.41; }
+.words h2 { max-width: none; text-wrap: wrap; margin-top: calc(12 * var(--u)); font: 330 calc(44 * var(--u))/1.09 var(--wide); letter-spacing: -.045em; }
+.words .text { margin-top: calc(20 * var(--u)); max-width: 27.4em; font-size: max(16px, 19 * var(--u)); line-height: 1.47; text-wrap: pretty; }
+.words .ref { margin-top: calc(16 * var(--u)); color: #a8a8a8; font-size: max(14px, 15 * var(--u)); line-height: 1.47; text-wrap: pretty; }
+.words .ref > * + * { margin-left: calc(20 * var(--u)); }
+.words .ref :is(a, button) { display: inline-block; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline 1px #6e6e6e; text-underline-offset: .3em; cursor: pointer; } .words .ref :is(a, button):hover { color: #efefef; text-decoration-color: currentColor; }
+
+
+@media (max-aspect-ratio: 1/1), (max-width: 480px) {
+  :root { --side: clamp(20px, 5vw, 56px); --u: min(100vw / 390, 100svh / 844); --left: calc((100vw - 390 * var(--u)) / 2); --top: calc((100svh - 844 * var(--u)) / 2); }
+  .side { left: calc(var(--left) + (195 - 915 * .217) * var(--u)); top: calc(50svh + (-232 - 632 * .217) * var(--u)); width: calc(1760 * .217 * var(--u)); }
+  .head-picture { -webkit-mask: none; mask: none; } .head-picture picture { -webkit-mask: linear-gradient(#000 82%, #0000 99%); mask: linear-gradient(#000 82%, #0000 99%); }
+  .words { left: var(--side); right: var(--side); top: calc(50svh + 153 * var(--u)); width: auto; }
+  .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } .top .button { padding: 0 14px; line-height: 36px; font-size: 15px; }
+  h1 { font-size: min(8.4vw, 4.4svh); } .words .ref :is(a, button) { padding: 8px 0; } .words .ref { margin-block: -2px -8px; }
+  .hero :is(.tip, .tip-line) { translate: min(0px, 50vw - var(--side) - .306 * var(--w) - 54px); } /* the hint and its line end at the margin */
+  .foot { grid-template-columns: 1fr max-content; gap: 20px 12px; padding: 40px var(--side) 48px; } .foot nav { font-size: 14px; } .foot .who { grid-column: 1 / 3; } .foot .who p { margin-top: 12px; }
+  .stage .words[data-screen=product] .ref { margin-top: calc(10 * var(--u)); }
+  .words h2 { margin-top: calc(8 * var(--u)); font-size: calc(30 * var(--u)); line-height: 1.1; }
+  .words .text { margin-top: calc(12 * var(--u)); font-size: max(15px, 17 * var(--u)); line-height: 1.41; }
+  .words .ref { margin-top: calc(10 * var(--u)); font-size: max(14px, 14 * var(--u)); line-height: 1.43; }
+}
+/* A phone held sideways: the words begin higher */
+/* A phone held sideways (up to 480 px high): the words in one column, the picture fills the rest. low.js gives every picture its own unit; the words hear of it as --pu, --pl, --pt */
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) {
+  :root { --side: max(24px, (100vw - 232svh) / 2); --col: clamp(236px, 34vw, 320px); }
+  .top { height: 52px; } .top .button { padding: 0 14px; font-size: 15px; line-height: 34px; } .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } 
+  .ways-all nav { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } .ways-all nav a { min-height: 56px; font-size: 22px; } .ways-all .bar { height: 52px; } .ways-all { padding-bottom: 16px; }
+  /* the first screen: the whole head under the header, the words beside it */
+  .hero { --w: min(46vw, (100svh - 56px) / .951); min-height: 0; } .head-picture { left: calc(var(--side) - .02 * var(--w)); top: calc(100svh - .951 * var(--w)); }
+  .say { left: calc(var(--side) + 1.02 * var(--w)); top: 52px; } h1 { font-size: min(4.1vw, 8.8svh, 40px); } .say > p { margin-top: 10px; max-width: 27em; font-size: 15px; line-height: 1.4; } .say > .do { display: flex; flex-wrap: nowrap; gap: 10px; margin-top: 14px; font-size: 15px; } .do .button, .do .second { padding: 11px 14px !important; font-size: 15px; line-height: 20px; white-space: nowrap; } .tip { font-size: 14px; }
+  .layer { transform-origin: 0 0; }
+  /* the words of all others */
+  .stage .words:not(.foot) { left: auto; right: var(--side); top: 64px; width: var(--col); } .stage .words:is([data-screen=product], [data-screen=infrastructure], [data-screen=minds]) { left: var(--side); right: auto; } .stage .words:is([data-screen=product], [data-screen=infrastructure]) { width: clamp(236px, 42vw, 380px); }
+  .words .step { font-size: 14px; } .words .step .icon { width: 18px; height: 18px; margin-right: 8px; } .stage .words[data-screen] h2 { width: auto; margin-top: 6px; font-size: clamp(20px, 2.75vw, 25px); line-height: 1.12; } .stage .words[data-screen] .text { margin-top: 9px; font-size: 15px; line-height: 1.4; } .stage .words .ref { margin-top: 7px; font-size: 14px; line-height: 1.4; } .words .ref > * + * { margin-left: 0; }
+  /* Requirements, System design, Engineering: words within the picture, as on the upright phone */
+  .stage .words[data-screen=analysis] .needs { font-size: calc(13.5 * var(--pu)); line-height: 1.33; } .stage .words[data-screen=analysis] .needs li { padding: calc(12 * var(--pu)) calc(14 * var(--pu)) 0; } .stage .words[data-screen=analysis] .needs b { margin-bottom: calc(4 * var(--pu)); font-size: calc(12 * var(--pu)); } .stage .words[data-screen=analysis] .needs li::after { right: calc(14 * var(--pu)); top: calc(15 * var(--pu)); width: calc(12 * var(--pu)); height: calc(12 * var(--pu)); }
+  .stage .words .met { left: calc(var(--pl) + 139 * var(--pu)); top: calc(var(--pt) + 336 * var(--pu)); display: block; font-size: calc(13 * var(--pu)); line-height: calc(20 * var(--pu)); } .stage .words .met li { padding-left: calc(20 * var(--pu)); } .stage .words .met li:is(*, *)::before, .stage .words .met li:is(*, *)::after { top: calc(4 * var(--pu)); width: calc(12 * var(--pu)); height: calc(12 * var(--pu)); }
+  /* Minds and machines: the brain with its handle; the two names stand at the ends of the line, the lists are only read aloud */
+  .stage .words[data-screen=minds] { display: block; } .stage .words[data-screen=minds] .ref { margin: 7px 0 0; } .stage .words[data-screen=minds] .border { display: block; }
+  .stage .words[data-screen=minds] .sides p { left: auto; right: calc(100% - var(--pl) - 415 * var(--pu) + 10px); top: calc(var(--pt) + 751 * var(--pu) + 18px); line-height: 20px; } .stage .words[data-screen=minds] .sides p + p { left: calc(var(--pl) + 1075 * var(--pu) + 10px); right: auto; } .stage .words[data-screen=minds] .sides b { margin: 0; font-size: 15px; line-height: 20px; letter-spacing: -.03em; } .stage .words .sides span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .words.foot { height: 226px; padding-top: 22px; font-size: 15px; line-height: 1.4; } .foot .projects { grid-column: 5 / 8; } .foot .writing { grid-column: 8 / 11; } .foot .who p { margin-top: 12px; } .foot h3 { margin-bottom: 4px; } .foot nav a { padding: 4px 0; } .foot .sources { margin-bottom: 14px; }
+  @media (pointer: coarse) { .foot nav a { margin-block: -8px; } .foot .sources { margin-bottom: 4.5px; } .stage .words[data-screen=minds] .ref a { margin-block: -6px; } }
+}
+/* small phones held sideways: the words of Minds a little closer, so that the last link stands in the window as well */
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-width: 760px) and (max-height: 480px) { .stage .words[data-screen=minds] { top: 56px; } .stage .words[data-screen=minds] .text { margin-top: 6px; font-size: 14px; line-height: 1.33; } .stage .words[data-screen=minds] .ref { margin-top: 6px; } .stage .words[data-screen=minds] .ref a { white-space: normal; } .stage .words[data-screen=minds] h2 { margin-top: 3px; font-size: 20px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-width: 760px) and (max-height: 340px) { .stage .words[data-screen=minds] .ref:not(.mine) { width: 364px; max-width: none; gap: 0 14px; } .stage .words[data-screen=minds] .ref a { padding-block: 3px !important; margin-block: 0; white-space: nowrap; } .stage .words[data-screen=minds] .ref { margin-top: 0; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-width: 700px) and (max-height: 480px) { .say { top: 84px; } .foot .who { grid-column: 1 / 4; } .foot .projects { grid-column: 4 / 7; } .foot .writing { grid-column: 7 / 11; } .words.foot { column-gap: 12px; } .foot .name { font-size: 17px; white-space: nowrap; } .foot .mark { margin-right: 8px; } }
+/* Narrower windows, such as a tablet lying down: letters stay readable, so the words begin higher and leave the drawing free */
+@media (min-aspect-ratio: 1/1) and (max-aspect-ratio: 145/100) and (min-width: 481px) { .words { --up: 62; } }
+/* For fingers the line of icons only shows where one is, for it is too narrow to hit: its links are hidden, the header and the menu lead to the parts. The column with names can be tapped */
+@media (pointer: coarse) and (max-width: 1099px), (pointer: coarse) and (max-height: 599px) { .line { pointer-events: none; } .line a { visibility: hidden; } .line a:is(*, *)::after, .line li:not(.now) a::before, .line .now .icon { visibility: visible; } }
+/* Where the margin is too narrow, only the squares. For fingers they are only a sign, as small as the margin: the menu leads to the parts */
+@media (pointer: coarse) and (min-width: 1100px) and (min-height: 600px) { .line { line-height: 44px; } .line a { height: 44px; } .line a::before { top: 18.5px; } .line a::after { top: 32px; height: 24px; } } /* a large tablet: rows as high as a finger needs */
+@media (min-width: 1100px) and (max-width: 1300px) and (min-height: 600px) and (min-aspect-ratio: 1/1) { .stage .words[data-screen=minds] :is(.text, .ref:not(.mine)) { position: relative; top: calc(-1 * clamp(clamp(0px, (100svh - 620px) * .2, 16px), var(--top) * .6, 56px)); } .stage .words[data-screen=minds] .ref:not(.mine) { margin-top: 6px; font-size: 13px; text-shadow: 0 0 3px #000, 0 0 3px #000, 0 0 3px #000, 0 0 6px #000, 0 0 6px #000; } } /* beside the column of the line the second link would lie on the brain and end under the line */
+@media (pointer: coarse) and (min-width: 1100px) and (max-width: 1300px) and (min-height: 600px) { .stage .words[data-screen=minds] .ref:not(.mine) a { margin-block: -6px; } }
+@media (max-width: 480px), (max-height: 480px) { .line { right: 2px; top: 50%; pointer-events: none; } .line :is(.icon, span), .line > ol::before, .line a::after { display: none; } .line a { width: 12px; height: 11px; padding: 0; } .line a::before { left: 3px; top: 3px; width: 5px; height: 5px; border-color: #8e8e8e; background: #000; } .line .past a::before { background: #a8a8a8; border-color: #a8a8a8; } .line .now a::before { visibility: visible; left: 2px; top: 1px; width: 8px; height: 8px; border-color: #efefef; background: #efefef; } }
+/* A short phone: the words move closer together, so that the link below them keeps away from the edge */
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) { .say > .do:lang(de) { display: flex; gap: 8px; } .do:lang(de) :is(.button, .second) { flex: 1 1 auto; box-sizing: border-box; margin: 0; padding-inline: 6px !important; font-size: min(16px, 4.1vw); text-align: center; white-space: nowrap; } } /* "Auf LinkedIn schreiben" is long: side by side as in English */
+.foot .name + p { text-wrap: balance; }
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) and (max-height: 700px) { .stage .words:not(.foot) h2 { margin-top: calc(4 * var(--u)); } .stage .words:not(.foot) .text { margin-top: calc(6 * var(--u)); line-height: 1.36; } .stage .words[data-screen]:not(.foot) .ref { margin-top: 0; } .stage .words[data-screen]:not([data-screen=contact], [data-screen=projects], [data-screen=minds], [data-screen=infrastructure], .foot) { top: calc(50svh + 149 * var(--u)); } }
+/* A phone held sideways: the footer in one row */
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { .foot { grid-template-columns: 1fr max-content max-content; gap: 24px 40px; padding: 28px var(--side) 32px; } .foot > :is(.who, .parts, .people) { grid-column: auto; } }
+@media (max-width: 345px) { .foot { grid-template-columns: 1fr; } .foot > * { grid-column: auto !important; } }
+
+/* German: longer words. The headline is a little smaller, so that its three lines end before the line at the edge */
+:lang(de) h1 { font-size: calc(46 * var(--u)); } :lang(de) .words h2 { text-wrap: balance; }
+:lang(de) .words[data-screen=analysis] .text { max-width: none; }
+@media (max-aspect-ratio: 1/1), (max-width: 480px) { :lang(de) .words[data-screen=design] h2 { font-size: calc(27 * var(--u)); } :lang(de) h1 { font-size: min(7.55vw, 4.1svh); } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { :lang(de) h1 { font-size: min(3.7vw, 8svh, 36px); } }
+@media (max-width: 379px) { :lang(de) .foot nav { font-size: 13px; } :lang(de) .ways-all nav a { font-size: 23px; } }
+
+/* The smallest phones (320 px) and narrow windows down to 260 px, as a page enlarged on a phone has them. Below that the site shows its plain page (website/public/plain.js) */
+:root { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; } /* a phone turned sideways must not enlarge single paragraphs by itself; enlarging the page still works */
+@media (max-aspect-ratio: 1/1), (max-width: 480px) { .stage .tip { font-size: min(.875rem, 4.6vw); } } /* a visitor with larger letters in the browser: the hint stays inside the window */
+@media (max-width: 345px) {
+  .stage .words[data-screen=analysis] .needs { font-size: 13px; line-height: 1.25; letter-spacing: -.04em; } .stage .words[data-screen=analysis] .needs b { margin-bottom: 2px; font-size: 12px; } .stage .words[data-screen=analysis] .needs li { padding: calc(10 * var(--u)) 8px 0; }
+  .stage .words[data-screen] .met { gap: 10px; font-size: 13px; letter-spacing: -.02em; } .stage .words[data-screen] .met li { padding-left: 14px; }
+  .stage .words[data-screen=infrastructure] h2 { font-size: calc(26 * var(--u)); } .stage .words[data-screen] .text { text-wrap: wrap; }
+}
+@media (max-width: 345px) and (max-height: 600px) { .stage .say > .do:lang(en) { flex-wrap: nowrap; gap: 8px; } .stage .say > .do:lang(en) :is(.button, .second) { flex: 1 1 auto; margin: 0; padding-inline: 6px !important; font-size: 15px; white-space: nowrap; } .stage .words:not(.foot) .step { line-height: 1.25; } .stage .words[data-screen]:not([data-screen=contact], .foot) .text { margin-top: 2px; font-size: 14px; line-height: 1.33; } }
+@media (max-width: 300px) {
+  .top.top > .button { display: none; } /* the menu has it too */ .stage .hero { --w: min(108vw, 52svh); } .stage .hero :is(.tip, .tip-line) { display: none; } /* beside the head there is no room; the button below says the same */
+  .stage .say > .do:lang(de) :is(.button, .second) { font-size: 15px; }
+  .stage .words[data-screen] .met { gap: 8px; font-size: 12px; letter-spacing: -.045em; }
+  .stage .words[data-screen=minds] .ref a { white-space: normal; } .stage .words[data-screen]:not([data-screen=contact], .foot) .text { font-size: 14px; line-height: 1.33; } .stage .words[data-screen=projects][data-screen][data-screen] li b { font-size: calc(21 * var(--u)); } .stage .words[data-screen=contact][data-screen][data-screen] .address { font-size: 13px; letter-spacing: -.055em; white-space: nowrap; } :lang(de) .stage h1 { font-size: 7.2vw; }
+}
+/* sideways and narrow, German: "Auf LinkedIn schreiben" and "Gedanken lesen" stay side by side in the window; on the smallest one under the other */
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-width: 700px) and (max-height: 480px) { .stage .say > .do:lang(de) { gap: 8px; } .stage .say > .do:lang(de) :is(.button, .second) { padding-inline: 9px !important; font-size: 14px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-width: 640px) and (max-height: 480px) { .stage .say > .do:lang(de) { flex-wrap: wrap; } .stage .say { top: 32px; } .stage .hero :is(.tip, .tip-line) { display: none; } .top.top .lang { display: none; } /* the menu has it */ .stage ~ .foot, .words.foot { column-gap: 16px; } .foot nav { font-size: 13px; } .foot .name { font-size: 15px; } .foot .mark { width: 22px; height: 22px; margin-right: 7px; } }
+
+/* Large Language Mind is one link of the row, the last one, white and with its small nerve cell in front */
+.ways .llm { color: #efefef; } .ways .llm .icon { width: 20px; height: 20px; margin: 0 7px 0 0; vertical-align: -4px; } @media (max-width: 1239px) { .ways { display: none; } .menu { display: grid; } .top { gap: 12px; } }
+.ways-all nav .llm { color: #fff; }
+
+/* First screen: into the brain is the main way, and larger; LinkedIn is its own sign, black on white, a square as high as the button */
+.stage .hero { --b: max(56px, calc(60 * var(--u))); } .stage .hero .say > .do { display: flex; flex-wrap: nowrap; align-items: center; gap: 12px; } .stage .hero .do .button { display: grid; flex: none; place-items: center; box-sizing: border-box; height: var(--b); margin: 0; padding: 0 1.7em !important; font-size: max(18px, calc(20 * var(--u))); font-weight: 600; line-height: 1; }
+.stage .hero .do .in { display: grid; flex: none; place-items: center; box-sizing: border-box; width: var(--b); height: var(--b); margin: 0; padding: 0; border-radius: 6px; background: #efefef; color: #000; } .stage .hero .do .in:hover { background: #fff; } .stage .hero .do .in svg { display: block; width: 46%; height: auto; }
+@media (max-aspect-ratio: 1/1) and (max-width: 480px) { .stage .hero .do .button { flex: 1 1 auto; } }
+@media (min-aspect-ratio: 1/1) and (max-height: 480px) { .stage .hero { --b: 46px; } .stage .hero .do .button { font-size: 16px; } }

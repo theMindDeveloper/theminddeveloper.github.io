@@ -1,0 +1,24 @@
+---
+/** The body of a small page, in one language: header and footer of the site, and between them words from src/small/, which scripts/take-over.mjs writes. */
+import Elsewhere from './Elsewhere.astro';
+import { say, type Language } from '@/content/site';
+import Footer from '@/stage/Footer.astro';
+import Header from '@/stage/Header.astro';
+import FooterDe from '@/stage/de/Footer.astro';
+import HeaderDe from '@/stage/de/Header.astro';
+
+interface Props {
+  language: Language;
+  pair: Record<Language, string>;
+  /** From src/small/ */
+  main: string;
+}
+
+const { language, pair, main } = Astro.props;
+const [Top, End] = language === 'de' ? [HeaderDe, FooterDe] : [Header, Footer];
+---
+
+<a class="skip" href="#content">{say('Skip to content', language)}</a>
+<Elsewhere {language} {pair}><Top /></Elsewhere>
+<Fragment set:html={main.replace('<main id="content"', '<main id="content" tabindex="-1"')} />
+<Elsewhere {language} {pair}><End /></Elsewhere>

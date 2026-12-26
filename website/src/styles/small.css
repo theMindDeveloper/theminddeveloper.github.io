@@ -1,0 +1,14 @@
+/* Only what the small pages need beside their copied style (src/small/small.css). */
+[data-wait] body {
+  visibility: hidden;
+}
+/* The one line of German is for those without script; with it the page is German already */
+.script .also {
+  display: none;
+}
+[data-turned] .lost * {
+  animation: none;
+}
+html:not(.script) .foot .sources {
+  display: none;
+}

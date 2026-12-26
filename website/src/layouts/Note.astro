@@ -1,0 +1,63 @@
+---
+/** The page of one note. Notes are English only. */
+import Icon from './Icon.astro';
+import Reading from './Reading.astro';
+import Rows from './Rows.astro';
+import Side from './Side.astro';
+import { JOURNAL } from '../../scripts/addresses.mjs';
+import { brain } from '../../scripts/brain-pages.mjs';
+
+interface Props {
+  id: string;
+}
+
+const { id } = Astro.props;
+const all = brain('en');
+const note = all.pages.find((one) => one.id === id)!;
+const topic = all.topicOf(note);
+const html = all.page(all.text(note.file).html, (text) => text);
+const heads = all.headings(html);
+const { joined, mentioned } = all.around(note);
+const next = all.next(note);
+const brief = heads.length < 2 && all.plain(html).length < 900 && !/<(?:figure|table|pre|video)\b/.test(html);
+const own = `/brain/${id}/`;
+const way = [{ name: 'Index', to: '/brain/' }, ...all.line(topic).map((one) => ({ name: one.name, to: all.topicAddress(one) })), { name: all.nameOf(note), to: own }];
+const inside = note.link?.startsWith('/');
+const neighbours = all.walk.find((one) => one.topic.id === topic.id)!.rows.map((row) => ({ ...row, now: row.to === own }));
+const { link } = note;
+const description = note.line || `${all.plain(html).slice(0, 150).replace(/\s+\S*$/, '')}…`;
+---
+
+<Reading title={note.title} {description} {way} place={id} article={{ headline: note.title, description, date: note.date }} noindex={all.quietNote(note)} look={brief ? 'brief' : undefined} formulas={/class="[^"]*\bkatex\b/.test(html)}>
+  {heads.length > 1 ? <Side label="Contents" rows={heads} folds /> : <Side label={topic.name} rows={neighbours} />}
+  <article class="sheet">
+    <h1 class:list={[{ long: note.title.length > 40 }]}>{note.title}</h1>
+    <div class="text" set:html={html || `<p>${'This note has no text yet.'}</p>`} />
+    {
+      link && (
+        <p class="source">
+          <a href={link} rel={inside ? undefined : 'noopener'} target={inside ? undefined : '_blank'}>
+            {/* reader.css puts ": " before the host */}
+            <span>{(link.startsWith(JOURNAL) ? 'Read it in the journal' : inside ? 'See it on the page' : 'Open the source')}{!inside && <span class="host">{new URL(link).hostname.replace(/^www\./, '')}</span>}</span>
+            <Icon name={inside ? 'arrow' : 'external'} />
+            {!inside && <span class="unseen">(opens in a new tab)</span>}
+          </a>
+        </p>
+      )
+    }
+    <div class="ends">
+      {joined.length > 0 && <section><h2>Connected with</h2><Rows rows={joined} /></section>}
+      {mentioned.length > 0 && <section><h2>Mentioned in</h2><Rows rows={mentioned} /></section>}
+      {
+        next && (
+          <p class="next">
+            <a href={all.addressOf(next)}>
+              <span class="quiet">{'Next' + (next.topic === note.topic ? '' : `, ${all.topicOf(next).name}`)}</span>
+              <span class="name">{all.nameOf(next)}</span>
+            </a>
+          </p>
+        )
+      }
+    </div>
+  </article>
+</Reading>

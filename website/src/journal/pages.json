@@ -1,0 +1,26 @@
+[
+  {
+    "slug": "",
+    "title": "Large Language Mind",
+    "description": "A process-driven research journal tracing how my understanding of intelligence, cognition and machine learning emerges: from intuition, cross-domain connections and reasoning, to formal concepts."
+  },
+  {
+    "slug": "the-concept-of-bias",
+    "title": "The Concept of Bias · Large Language Mind",
+    "description": "Bias read through several sciences at once, and the shared pattern behind priors, defaults and compression.",
+    "headline": "The Concept of Bias",
+    "dates": [
+      "2025-12-24"
+    ]
+  },
+  {
+    "slug": "neuromorphic-hardware-vs-software-simulated-neurons",
+    "title": "Neuromorphic Neurons vs “von Neumann Neurons” · Large Language Mind",
+    "description": "Why do we simulate neurons in software instead of building them in hardware? From McCulloch and Pitts to Rosenblatt’s Mark I, and on to model-specific silicon.",
+    "headline": "Neuromorphic Neurons vs “von Neumann Neurons”",
+    "dates": [
+      "2025-11-29",
+      "2026-08-09"
+    ]
+  }
+]

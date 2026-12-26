@@ -1,0 +1,47 @@
+/* Written by scripts/take-over.mjs. Do not edit it here. */
+@layer stage {
+/* The small pages: the page for a wrong address, and imprint and privacy. Beside journey/page.css and stage/stage.css, which bring the header, the button, the letters and --u, --left, --top, --side */
+.skip { position: fixed; z-index: 9; left: 16px; top: -80px; padding: 12px 18px; border-radius: 6px; background: #efefef; color: #000; } .skip:focus { top: 12px; }
+html:not(.script) .menu { display: none; } /* the menu needs script */
+[hidden] { display: none !important; }
+
+/* ---------- a wrong address: a line leaves the brain and ends at a box with nothing in it ---------- */
+.lost { position: relative; height: 100svh; overflow: hidden; overflow: clip; }
+.lost .brain { position: absolute; left: calc(var(--left) + 32 * var(--u)); top: calc(var(--top) + 98 * var(--u)); width: auto; height: calc(780 * var(--u)); }
+.lost :is(.from, .way, .to) { position: absolute; box-sizing: border-box; }
+.lost .from { left: calc(var(--left) + 482 * var(--u)); top: calc(var(--top) + 352 * var(--u)); width: calc(16 * var(--u)); height: calc(16 * var(--u)); border: max(1.5px, 2 * var(--u)) solid #efefef; padding: max(1.5px, 2 * var(--u)); outline: 2px solid #000; background: linear-gradient(#efefef, #efefef) content-box no-repeat, #000; } /* a box with something in it: a white core on black, no shading */
+.lost .way { left: calc(var(--left) + 498 * var(--u)); top: calc(var(--top) + 360 * var(--u)); width: calc(288 * var(--u)); height: 5.5px; margin-top: -2.75px; border: solid #000; border-width: 2px 0; background: #efefef; background-clip: padding-box; transform-origin: 0 50%; }
+.lost .to { left: calc(var(--left) + 786 * var(--u)); top: calc(var(--top) + 348 * var(--u)); width: calc(24 * var(--u)); height: calc(24 * var(--u)); border: max(2px, 2.5 * var(--u)) solid #efefef; background: #000; }
+.lost .said { position: absolute; left: calc(var(--left) + 848 * var(--u)); right: var(--side); top: calc(var(--top) + 331 * var(--u)); }
+.lost h1 { line-height: max(57 * var(--u), 1.08em); text-wrap: balance; }
+.lost .text { max-width: 27.4em; margin-top: calc(20 * var(--u)); font-size: max(16px, 19 * var(--u)); line-height: 1.47; }
+.lost .do { margin-top: calc(32 * var(--u)); }
+.lost .more { display: flex; flex-wrap: wrap; gap: 0 24px; margin-top: calc(24 * var(--u)); color: var(--quiet); font-size: max(15px, 17 * var(--u)); line-height: 24px; } .lost .more a { padding-block: 4px; } .lost .more a:hover { color: #fff; }
+.lost .also { margin-top: 12px; color: var(--quiet); font-size: 15px; line-height: 22px; }
+@media (prefers-reduced-motion: no-preference) { .lost .way { animation: lost-way .8s .25s cubic-bezier(.65, 0, .35, 1) backwards; } .lost .to { animation: lost-to .15s 1s linear backwards; } }
+@keyframes lost-way { from { transform: scaleX(0); } }
+@keyframes lost-to { from { opacity: 0; } }
+@media (max-aspect-ratio: 1/1), (max-width: 480px) {
+  .lost .brain { left: calc(var(--side) - 11 * var(--u)); top: calc(var(--top) + 78 * var(--u)); height: calc(440 * var(--u)); }
+  .lost .from { left: calc(var(--side) + 4 * var(--u)); top: calc(var(--top) + 366 * var(--u)); width: calc(12 * var(--u)); height: calc(12 * var(--u)); }
+  .lost .way { left: calc(var(--side) + 10 * var(--u)); top: calc(var(--top) + 378 * var(--u)); width: 5.5px; height: calc(132 * var(--u)); margin: 0 0 0 -2.75px; border-width: 0 2px; transform-origin: 50% 0; }
+  .lost .to { left: var(--side); top: calc(var(--top) + 510 * var(--u)); width: calc(20 * var(--u)); height: calc(20 * var(--u)); }
+  .lost .said { left: var(--side); top: calc(var(--top) + 543 * var(--u)); } .lost h1 { line-height: 1.1; }
+  .lost .text { margin-top: calc(8 * var(--u)); font-size: max(15px, 17 * var(--u)); line-height: 1.41; } .lost .do { margin-top: calc(20 * var(--u)); }
+  .lost .more { gap: 0 16px; margin-top: calc(8 * var(--u)); font-size: max(14px, 15 * var(--u)); } .lost .more a { padding-block: 10px; } .lost .also { margin-top: 4px; }
+  @keyframes lost-way { from { transform: scaleY(0); } }
+}
+@media (pointer: coarse) { .lost .more a { padding-block: 10px; } }
+
+/* ---------- imprint and privacy: the reading page of the journal, a little quieter ---------- */
+.legal .head-of { min-height: 0; padding-block: calc(76 * var(--w)) calc(64 * var(--w)); } .legal .head-of h1 { max-width: 12em; margin-top: 0; font-size: calc(53 * var(--w)); line-height: 1.08; letter-spacing: -.045em; }
+.legal .prose { padding-bottom: 140px; } .legal .prose > * + h2 { margin-top: 72px; } .legal .prose h2 { scroll-margin-top: 108px; }
+.legal .draft { padding: 16px 24px; border-radius: 6px; background: #2c2c2c; font-size: 17px; line-height: 24px; }
+.legal .gap { padding: 2px 8px; background: #efefef; color: #000; font-weight: 500; } /* a gap the owner fills: it cannot be overlooked */
+@media (max-aspect-ratio: 1/1), (max-width: 480px) {
+  .legal .head-of { padding-block: 32px 24px; } .legal .head-of h1 { font-size: min(8.4vw, 53px); }
+  .legal .contents { display: none; } /* three short parts: a list of them would be longer than the way */ .legal .prose { padding: 0 0 72px; } .legal .prose > * + h2 { margin-top: 56px; } .legal .draft { padding: 16px; font-size: 16px; }
+}
+@media (pointer: coarse) { .legal .prose p a { padding-block: 10px; } }
+
+}

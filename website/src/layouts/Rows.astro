@@ -1,0 +1,22 @@
+---
+/** A list of pages, each with its one line. A category has a box with a frame, as in the 3D view. */
+interface Props {
+  rows: { to: string; name: string; line?: string; lang?: string; box?: boolean }[];
+}
+
+const { rows } = Astro.props;
+---
+
+<ul class="rows">
+  {
+    rows.map(({ to, name, line, lang, box }) => (
+      <li>
+        <a href={to} lang={lang}>
+          <span class:list={['cell', { frame: box }]} aria-hidden="true" />
+          <span class="name">{name}</span>
+          {line && <span class="line">{line}</span>}
+        </a>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,7 @@
+# Its own project, not part of the studio app around it.
+packages: []
+# A flat node_modules keeps paths short. Windows tools fail above 260 characters.
+nodeLinker: hoisted
+# No package here needs an install script (checked 2026-12-21: sharp, Tailwind and Rolldown
+# ship ready-made binaries). Keep this list empty; read a script before adding a name.
+onlyBuiltDependencies: []

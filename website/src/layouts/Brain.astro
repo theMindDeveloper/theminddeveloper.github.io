@@ -1,0 +1,90 @@
+---
+/** /brain/ in one language: the 3D brain, copied from the studio by scripts/take-over.mjs, and under it the same as a plain index with a link to every page. The front page shows this page in a frame. */
+import '@/brain/brain.css';
+import '@/brain/reader.css';
+import '@/styles/reading.css';
+import Head from './Head.astro';
+import Index from './Index.astro';
+import bodyEn from '@/brain/body.html?raw';
+import bodyDe from '@/brain/body.de.html?raw';
+import header from '@/stage/Header.astro?raw';
+import Pictures from './Pictures.astro';
+import { HOME, INDEX, say, site, spoken, type Language } from '@/content/site';
+
+interface Props {
+  language: Language;
+}
+
+const { language } = Astro.props;
+/** The mark, as it stands in the header of the page */
+const mark = /class="mark"[^>]*><path[^>]* d="([^"]+)"/.exec(header)?.[1];
+if (!mark) throw new Error('The mark was not found in src/stage/Header.astro: see src/layouts/Brain.astro.');
+/** data-was: the English words, for the language can change while the brain is open */
+const TITLE = 'My brain in 3D, with notes';
+const body = language === 'de' ? bodyDe : bodyEn;
+/** The page itself is the main part here, so that also the picture and the hint lie in it; the panel becomes a plain box. */
+const inside = body.replace('<main id="panel">', '<div id="panel">').replace('</main>', '</div>');
+if (/<\/?main/.test(inside)) throw new Error('The brain page has another main part now: see src/layouts/Brain.astro.');
+---
+
+<!doctype html>
+<html lang={language}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <Head title={`${say(TITLE, language)} · ${site.name}`} description={say(INDEX, language)} {language} pair={{ en: '/brain/', de: '/de/brain/' }} />
+    {/* Decides before anything is seen: the 3D brain, or the plain index if it cannot start */}
+    <script is:inline src="/brain-first.js"></script>
+    {language === 'de' && <script is:inline type="application/json" id="german" set:html={spoken()} />}
+  </head>
+  <body class="coming">
+    {/* Whoever comes here by the address or from the page for a wrong one finds the way to the site. In the frame of the page it is not there */}
+    <header><a class="home" href={HOME[language]}><svg viewBox="32 32 448 448" width="28" height="28" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d={mark} /></svg>{site.name}</a></header>
+    <main>
+      <h1 class="sr" data-was={TITLE} data-t>{say(TITLE, language)}</h1>
+      <Fragment set:html={inside} />
+      <Index {language} />
+    </main>
+    <script>
+      import '../brain/start.js';
+    </script>
+    <Pictures />
+  </body>
+</html>
+
+<style is:global>
+  .home {
+    position: fixed;
+    z-index: 2;
+    top: 0;
+    left: var(--side);
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    height: var(--bar);
+    color: #efefef;
+    font: 430 21px/1 'Zalando Sans Expanded', 'Helvetica Neue', Arial, sans-serif;
+    letter-spacing: -0.035em;
+    text-decoration: none;
+  }
+  .framed .home {
+    display: none;
+  }
+  /* One of the two: the 3D brain, or the plain index */
+  .three .note-page {
+    display: none;
+  }
+  html:not(.three),
+  html:not(.three) body {
+    height: auto;
+    overflow: visible;
+  }
+  html:not(.three) main > :not(.note-page, h1) {
+    display: none !important;
+  }
+  html:not(.three) .home {
+    position: static;
+    margin-left: var(--side);
+    width: fit-content;
+  }
+</style>

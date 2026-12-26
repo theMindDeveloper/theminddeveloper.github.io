@@ -1,0 +1,48 @@
+---
+/** What stands in the head of every page people can find: title, address, what a shared link shows, signs and fonts. */
+import '@/stage/pictures.css';
+import { site, type Language } from '@/content/site';
+
+interface Props {
+  title: string;
+  description: string;
+  language: Language;
+  noindex?: boolean;
+  /** Without an address of its own: the page for a wrong one */
+  lost?: boolean;
+  /** Where the page stands in each language, if it exists in both */
+  pair?: Record<Language, string>;
+}
+
+const { title, description, language, noindex = false, lost = false, pair } = Astro.props;
+// Without what stands behind "?": the journal has one address in both languages.
+const address = new URL(Astro.url.pathname, Astro.site);
+const fonts = ['zalando-sans-expanded', 'zalando-sans'].map((name) => `/fonts/${name}/files/${name}-latin-wght-normal.woff2`);
+---
+
+<title>{title}</title>
+<meta name="description" content={description} />
+{noindex && <meta name="robots" content="noindex, follow" />}
+{!lost && <link rel="canonical" href={address} />}
+{/* Which page is the same one in the other language. Nobody is sent there by itself */}
+{pair && (['en', 'de'] as const).map((one) => <link rel="alternate" hreflang={one} href={new URL(pair[one], Astro.site)} />)}
+{pair && <link rel="alternate" hreflang="x-default" href={new URL(pair.en, Astro.site)} />}
+<meta name="theme-color" content="#000000" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content={site.name} />
+<meta property="og:locale" content={language === 'de' ? 'de_DE' : 'en_GB'} />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:url" content={address} />
+<meta property="og:image" content={new URL(language === 'de' ? '/share-de.jpg' : '/share.jpg', Astro.site)} />
+<meta property="og:image:type" content="image/jpeg" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta property="og:image:alt" content={site[language].picture} />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+<link rel="icon" type="image/svg+xml" sizes="any" href="/favicon.svg" />
+<link rel="apple-touch-icon" href="/icon-180.png" />
+<link rel="manifest" href="/manifest.webmanifest" />
+{fonts.map((href) => <link rel="preload" href={href} as="font" type="font/woff2" crossorigin />)}

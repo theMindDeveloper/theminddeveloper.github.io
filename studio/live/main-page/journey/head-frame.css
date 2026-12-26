@@ -1,0 +1,33 @@
+/* The open head: a window over the page. The brain in 3D lies in a frame in it. */
+dialog.head { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #efefef; font: 400 1.0625rem/1.5 "Zalando Sans", sans-serif; transition: opacity .4s; }
+dialog.head::backdrop { background: none; }
+dialog.head.leaving { opacity: 0; }
+/* Closed, it keeps its size unseen, so that the sleeping brain in it is measured right */
+dialog.head:not([open]) { display: block; visibility: hidden; pointer-events: none; z-index: -1; transition: none; }
+.head .whole { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #000; opacity: 0; pointer-events: none; visibility: visible; } /* never hidden, only without opacity: Firefox lets a hidden frame draw about once a second, and the brain took 7 to 11 s to come */
+.head .whole.here { pointer-events: auto; } /* seen only by open.js, never by itself */
+.head .close { position: absolute; z-index: 1; right: var(--side, 4vw); top: 16px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 6px; background: #2c2c2c; color: inherit; font: inherit; font-size: 1rem; line-height: 1.25; font-weight: 500; cursor: pointer; opacity: 0; transition: opacity .15s, background-color .2s, color .2s; }
+.head[open]:not(.back, .leaving) .close { opacity: 1; transition: opacity .35s .3s, background-color .2s, color .2s; }
+.head .close:focus-visible { outline: 2px solid #efefef; outline-offset: 3px; }
+@media (hover: hover) { .head .close:hover { background: #3a3a3a; } }
+@media (max-aspect-ratio: 1/1), (max-width: 480px) { .head .close { top: max(8px, env(safe-area-inset-top)); padding: 0 14px; } }
+@media (min-aspect-ratio: 1/1) and (min-width: 481px) and (max-height: 480px) { .head .close { top: 4px; padding: 0 14px; } }
+/* While a note is open it stands at the other side, over the brain. The note has its own button. */
+/* The head of the page flies towards us, its words make room */
+.head-opens .hero { overflow: visible; }
+.head-opens [data-head] { will-change: transform; }
+.say, .top { transition: opacity .5s; }
+.head-opens:not(.words-back) :is(.say, .top) { opacity: 0; transition: opacity .45s; }
+/* The line of the hint points at the middle of the circle and ends on its edge, also when the circle grows: it gives way at its lower end by as much */
+.tip-line path { transform-origin: 100% 0; } .head-picture:hover .tip-line path { transform: scale(.97722); }
+[data-open-head][aria-busy] { box-sizing: border-box; padding-inline: 0; background: #0c0c0c; color: #efefef; text-align: center; font-variant-numeric: tabular-nums; }
+.say > .head-says { margin-top: 1rem; font-size: 1.0625rem; }
+.say > .head-says:empty { display: none; }
+.say > .head-says.quiet { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* From "Minds and machines": only its brain stays, until the 3D brain begins on it */
+.to-minds :is(.words, .top, .parts, .line, .say) { transition: opacity .4s; } .from-minds :is(.words, .top, .parts, .line, .say) { opacity: 0 !important; pointer-events: none !important; transition: opacity .4s; }
+/* All around the brain goes dark during the flight: one still picture (head.js), only its opacity moves */
+.head-picture .dark { display: none; position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.head-opens .head-picture .dark { display: block; }
+/* The cells at the front of the brain at rest (stage/rest.js). They belong to the head and leave when it opens */
+.rest { position: absolute; pointer-events: none; transition: opacity .3s; } .head-opens .rest { opacity: 0 !important; }

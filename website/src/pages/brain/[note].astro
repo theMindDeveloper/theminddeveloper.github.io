@@ -1,0 +1,9 @@
+---
+/** /brain/<note>/: one note, from public/brain (scripts/brain-pages.mjs). An entry of the journal has its page there. */
+import Note from '@/layouts/Note.astro';
+import { brain } from '../../../scripts/brain-pages.mjs';
+
+export const getStaticPaths = () => brain('en').pages.map(({ id }) => ({ params: { note: id } }));
+---
+
+<Note id={Astro.params.note} />

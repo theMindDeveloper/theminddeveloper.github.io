@@ -1,0 +1,9 @@
+---
+/** /brain/topic/<topic>/: one category of the brain with its pages. */
+import Topic from '@/layouts/Topic.astro';
+import { brain } from '../../../../scripts/brain-pages.mjs';
+
+export const getStaticPaths = () => brain('en').topics.map(({ id }) => ({ params: { topic: id } }));
+---
+
+<Topic id={Astro.params.topic} />
