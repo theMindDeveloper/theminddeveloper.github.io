@@ -54,6 +54,7 @@ export default {
   async load({ layer, phone, calm }) {
     layer.innerHTML = `<style>
       [data-layer=infrastructure] { z-index: 1; } [data-layer=infrastructure] > svg { position: absolute; }
+      .stage .words[data-screen=infrastructure] .ref + .ref { margin-block: 0; }
       @media (min-aspect-ratio: 1/1) and (min-width: 481px) { .words[data-screen=infrastructure] { left: calc(var(--left) + 40 * var(--u)); width: calc(448 * var(--u)); } }
       @media (max-aspect-ratio: 1/1), (max-width: 480px) { .words[data-screen=infrastructure] { top: auto; bottom: calc(24 * var(--u)); } .words[data-screen=infrastructure] .ref { font-size: max(14px, 14 * var(--u)); margin-block: calc(10 * var(--u)) 0; } }
     </style><canvas class="paper" role="img" aria-label="${SPINE.words}"></canvas><svg aria-hidden="true" class="text"></svg>`
