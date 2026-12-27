@@ -59,3 +59,26 @@ test('a page that is loaded before it has a window becomes the moving page, not 
   expect(await page.evaluate(() => 'plain' in document.documentElement.dataset)).toBe(false);
   await expect(page.getByRole('heading', { level: 1 })).toBeInViewport({ ratio: 1 });
 });
+
+/** Every page but the first one scrolls as usual. They share the style file of the first page, whose stage takes the swipes itself. */
+for (const path of ['/largelanguagemind/', '/largelanguagemind/?de', '/largelanguagemind/the-concept-of-bias/', '/legal/', '/de/legal/', '/brain/aws/', '/brain/topic/software/'])
+  test(`a finger scrolls ${path}`, async ({ page }) => {
+    test.skip(!test.info().project.name.endsWith('phone'), 'only where fingers are');
+    await page.goto(path);
+    await page.waitForTimeout(500);
+    const allowed = await page.evaluate(() => {
+      const wrong: string[] = [];
+      for (let e = document.elementFromPoint(innerWidth / 2, innerHeight * 0.6); e; e = e.parentElement) {
+        const { touchAction } = getComputedStyle(e);
+        if (!/auto|pan-y|manipulation/.test(touchAction)) wrong.push(`${e.tagName} ${touchAction}`);
+      }
+      return wrong;
+    });
+    expect(allowed).toEqual([]);
+    if (test.info().project.name !== 'phone') return; // real touches can only be sent to Chrome
+    const hand = await page.context().newCDPSession(page);
+    const top = () => page.evaluate(() => Math.max(scrollY, ...[...document.querySelectorAll('main, article')].map((e) => e.scrollTop)));
+    const room = await page.evaluate(() => Math.max(document.documentElement.scrollHeight - innerHeight, ...[...document.querySelectorAll('main, article')].map((e) => e.scrollHeight - e.clientHeight)));
+    await hand.send('Input.synthesizeScrollGesture', { x: 195, y: 560, yDistance: -400, gestureSourceType: 'touch', speed: 1600 });
+    if (room > 100) await expect.poll(top).toBeGreaterThan(80);
+  });
